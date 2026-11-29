@@ -1392,18 +1392,6 @@
     "matched": true
   },
   {
-    "userAgent": "ecosia",
-    "id": "ecosia",
-    "category": "search_crawler",
-    "matched": true
-  },
-  {
-    "userAgent": "Mozilla/5.0 (compatible; ecosia/1.0; +http://example.com/bot)",
-    "id": "ecosia",
-    "category": "search_crawler",
-    "matched": true
-  },
-  {
     "userAgent": "elevenlabsbot",
     "id": "elevenlabsbot",
     "category": "ai_assistant",
@@ -3168,25 +3156,25 @@
     "matched": true
   },
   {
-    "userAgent": "naver",
+    "userAgent": "yeti/",
     "id": "naver",
     "category": "search_crawler",
     "matched": true
   },
   {
-    "userAgent": "Mozilla/5.0 (compatible; naver/1.0; +http://example.com/bot)",
+    "userAgent": "Mozilla/5.0 (compatible; yeti//1.0; +http://example.com/bot)",
     "id": "naver",
     "category": "search_crawler",
     "matched": true
   },
   {
-    "userAgent": "yeti",
+    "userAgent": "naverbot",
     "id": "naver",
     "category": "search_crawler",
     "matched": true
   },
   {
-    "userAgent": "Mozilla/5.0 (compatible; yeti/1.0; +http://example.com/bot)",
+    "userAgent": "Mozilla/5.0 (compatible; naverbot/1.0; +http://example.com/bot)",
     "id": "naver",
     "category": "search_crawler",
     "matched": true
@@ -3852,13 +3840,13 @@
     "matched": true
   },
   {
-    "userAgent": "ruby",
+    "userAgent": "ruby/",
     "id": "ruby",
     "category": "generic_scraper",
     "matched": true
   },
   {
-    "userAgent": "Mozilla/5.0 (compatible; ruby/1.0; +http://example.com/bot)",
+    "userAgent": "Mozilla/5.0 (compatible; ruby//1.0; +http://example.com/bot)",
     "id": "ruby",
     "category": "generic_scraper",
     "matched": true
