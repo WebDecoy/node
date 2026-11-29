@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.34.0] - 2026-11-29
+
+### Added
+
+- The bot registry is regenerated from the current source: 403 agents, up from 277.
+
+### Fixed
+
+- The NAVER app's and the Ecosia browser's in-app browsers, and Instagram or Threads on Redmi Note 12 Pro phones (device codename `ruby`), are no longer classified as bots.
+
 ## [0.33.0] - 2026-11-27
 
 ### Added
