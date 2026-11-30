@@ -29,17 +29,21 @@
     "@edge-runtime/vm": "^5.0.0",
     "@eslint/js": "^9.39.5",
     "@types/node": "^20.11.0",
-    "esbuild": "^0.27.7",
+    "esbuild": "^0.28.2",
     "eslint": "^9.39.5",
     "globals": "^15.15.0",
+    "light-my-request": "~6.6.0",
     "prettier": "^3.2.4",
     "tsup": "^8.0.1",
-    "turbo": "^1.12.0",
+    "turbo": "^2.11.13",
     "typescript": "^5.3.3",
     "typescript-eslint": "^8.67.0"
   },
-  "packageManager": "npm@10.2.4",
+  "packageManager": "npm@10.9.2",
   "engines": {
     "node": ">=18.0.0"
+  },
+  "overrides": {
+    "light-my-request": "~6.6.0"
   }
 }
