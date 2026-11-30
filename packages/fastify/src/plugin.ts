@@ -237,11 +237,12 @@ async function webdecoyPluginImpl(
     await sdk.destroy();
   });
 
-  // Add decorator for webdecoy property
-  fastify.decorateRequest('webdecoy', null);
+  // Add decorator for webdecoy property. The runtime value stays null (as
+  // released); the cast only satisfies Fastify 5's stricter decorator types.
+  fastify.decorateRequest('webdecoy', null as unknown as undefined);
   // The edge validator's verdict, typed, so a handler can branch on
   // request.webdecoyEdge.isScript rather than string-matching x-wd-class.
-  fastify.decorateRequest('webdecoyEdge', null);
+  fastify.decorateRequest('webdecoyEdge', null as unknown as undefined);
 
   // Add preHandler hook for protection
   fastify.addHook('preHandler', async (req, reply) => {
