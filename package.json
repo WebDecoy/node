@@ -33,7 +33,7 @@
     "eslint": "^9.39.5",
     "globals": "^15.15.0",
     "light-my-request": "~6.6.0",
-    "prettier": "^3.2.4",
+    "prettier": "^3.10.1",
     "tsup": "^8.0.1",
     "turbo": "^2.11.13",
     "typescript": "^5.3.3",
