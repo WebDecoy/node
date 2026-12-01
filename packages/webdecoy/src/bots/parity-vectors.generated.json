@@ -120,6 +120,18 @@
     "matched": true
   },
   {
+    "userAgent": "addsearchbot",
+    "id": "addsearchbot",
+    "category": "search_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; addsearchbot/1.0; +http://example.com/bot)",
+    "id": "addsearchbot",
+    "category": "search_crawler",
+    "matched": true
+  },
+  {
     "userAgent": "adsbot-google",
     "id": "adsbot-google",
     "category": "fetcher",
@@ -177,6 +189,18 @@
     "userAgent": "Mozilla/5.0 (compatible; ahrefs/1.0; +http://example.com/bot)",
     "id": "ahrefsbot",
     "category": "seo_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "algolia crawler",
+    "id": "algolia-crawler",
+    "category": "search_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; algolia crawler/1.0; +http://example.com/bot)",
+    "id": "algolia-crawler",
+    "category": "search_crawler",
     "matched": true
   },
   {
@@ -564,6 +588,18 @@
     "matched": true
   },
   {
+    "userAgent": "blexbot",
+    "id": "blexbot",
+    "category": "seo_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; blexbot/1.0; +http://example.com/bot)",
+    "id": "blexbot",
+    "category": "seo_crawler",
+    "matched": true
+  },
+  {
     "userAgent": "baiduspider",
     "id": "baiduspider",
     "category": "search_crawler",
@@ -660,6 +696,18 @@
     "matched": true
   },
   {
+    "userAgent": "bnf.fr_bot",
+    "id": "bnf-bot",
+    "category": "archiver",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; bnf.fr_bot/1.0; +http://example.com/bot)",
+    "id": "bnf-bot",
+    "category": "archiver",
+    "matched": true
+  },
+  {
     "userAgent": "boehmbot",
     "id": "boehmbot",
     "category": "commercial_scraper",
@@ -669,6 +717,18 @@
     "userAgent": "Mozilla/5.0 (compatible; boehmbot/1.0; +http://example.com/bot)",
     "id": "boehmbot",
     "category": "commercial_scraper",
+    "matched": true
+  },
+  {
+    "userAgent": "borderxbot",
+    "id": "borderxbot",
+    "category": "ai_search_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; borderxbot/1.0; +http://example.com/bot)",
+    "id": "borderxbot",
+    "category": "ai_search_crawler",
     "matched": true
   },
   {
@@ -900,6 +960,18 @@
     "matched": true
   },
   {
+    "userAgent": "chathivecrawler",
+    "id": "chathivecrawler",
+    "category": "ai_search_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; chathivecrawler/1.0; +http://example.com/bot)",
+    "id": "chathivecrawler",
+    "category": "ai_search_crawler",
+    "matched": true
+  },
+  {
     "userAgent": "claude-agent/",
     "id": "claude-agent",
     "category": "ai_agent",
@@ -969,6 +1041,18 @@
     "userAgent": "Mozilla/5.0 (compatible; claudebot/1.0; +http://example.com/bot)",
     "id": "claudebot",
     "category": "training_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "clearscopebot",
+    "id": "clearscopebot",
+    "category": "seo_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; clearscopebot/1.0; +http://example.com/bot)",
+    "id": "clearscopebot",
+    "category": "seo_crawler",
     "matched": true
   },
   {
@@ -1140,6 +1224,18 @@
     "matched": true
   },
   {
+    "userAgent": "coveobot",
+    "id": "coveobot",
+    "category": "search_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; coveobot/1.0; +http://example.com/bot)",
+    "id": "coveobot",
+    "category": "search_crawler",
+    "matched": true
+  },
+  {
     "userAgent": "crawl4ai",
     "id": "crawl4ai",
     "category": "generic_scraper",
@@ -1185,6 +1281,18 @@
     "userAgent": "Mozilla/5.0 (compatible; crawlspace/1.0; +http://example.com/bot)",
     "id": "crawlspace",
     "category": "commercial_scraper",
+    "matched": true
+  },
+  {
+    "userAgent": "criteobot",
+    "id": "criteobot",
+    "category": "fetcher",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; criteobot/1.0; +http://example.com/bot)",
+    "id": "criteobot",
+    "category": "fetcher",
     "matched": true
   },
   {
@@ -1296,6 +1404,18 @@
     "matched": true
   },
   {
+    "userAgent": "devin/",
+    "id": "devin",
+    "category": "ai_agent",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; devin//1.0; +http://example.com/bot)",
+    "id": "devin",
+    "category": "ai_agent",
+    "matched": true
+  },
+  {
     "userAgent": "diffbot",
     "id": "diffbot",
     "category": "commercial_scraper",
@@ -1392,6 +1512,18 @@
     "matched": true
   },
   {
+    "userAgent": "echoboxbot",
+    "id": "echoboxbot",
+    "category": "ai_agent",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; echoboxbot/1.0; +http://example.com/bot)",
+    "id": "echoboxbot",
+    "category": "ai_agent",
+    "matched": true
+  },
+  {
     "userAgent": "elevenlabsbot",
     "id": "elevenlabsbot",
     "category": "ai_assistant",
@@ -1425,6 +1557,30 @@
     "userAgent": "Mozilla/5.0 (compatible; embedly/1.0; +http://example.com/bot)",
     "id": "embedly",
     "category": "fetcher",
+    "matched": true
+  },
+  {
+    "userAgent": "epochal-search",
+    "id": "epochal-search",
+    "category": "search_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; epochal-search/1.0; +http://example.com/bot)",
+    "id": "epochal-search",
+    "category": "search_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "eurekasearchbot",
+    "id": "eurekasearchbot",
+    "category": "ai_search_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; eurekasearchbot/1.0; +http://example.com/bot)",
+    "id": "eurekasearchbot",
+    "category": "ai_search_crawler",
     "matched": true
   },
   {
@@ -1617,6 +1773,18 @@
     "userAgent": "Mozilla/5.0 (compatible; firecrawlagent/1.0; +http://example.com/bot)",
     "id": "firecrawl",
     "category": "commercial_scraper",
+    "matched": true
+  },
+  {
+    "userAgent": "freespokecrawler",
+    "id": "freespokecrawler",
+    "category": "search_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; freespokecrawler/1.0; +http://example.com/bot)",
+    "id": "freespokecrawler",
+    "category": "search_crawler",
     "matched": true
   },
   {
@@ -2244,6 +2412,18 @@
     "matched": true
   },
   {
+    "userAgent": "harkbot",
+    "id": "harkbot",
+    "category": "ai_assistant",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; harkbot/1.0; +http://example.com/bot)",
+    "id": "harkbot",
+    "category": "ai_assistant",
+    "matched": true
+  },
+  {
     "userAgent": "hatena",
     "id": "hatena",
     "category": "feed_reader",
@@ -2592,6 +2772,18 @@
     "matched": true
   },
   {
+    "userAgent": "karlacrawler",
+    "id": "karlacrawler",
+    "category": "ai_search_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; karlacrawler/1.0; +http://example.com/bot)",
+    "id": "karlacrawler",
+    "category": "ai_search_crawler",
+    "matched": true
+  },
+  {
     "userAgent": "keenable-user",
     "id": "keenable-user",
     "category": "ai_assistant",
@@ -2736,6 +2928,18 @@
     "matched": true
   },
   {
+    "userAgent": "loc.gov/programs/web-archiving",
+    "id": "loc-web-archiving",
+    "category": "archiver",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; loc.gov/programs/web-archiving/1.0; +http://example.com/bot)",
+    "id": "loc-web-archiving",
+    "category": "archiver",
+    "matched": true
+  },
+  {
     "userAgent": "chrome-lighthouse",
     "id": "chrome-lighthouse",
     "category": "monitoring",
@@ -2808,6 +3012,18 @@
     "matched": true
   },
   {
+    "userAgent": "linkup-user",
+    "id": "linkup-user",
+    "category": "ai_assistant",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; linkup-user/1.0; +http://example.com/bot)",
+    "id": "linkup-user",
+    "category": "ai_assistant",
+    "matched": true
+  },
+  {
     "userAgent": "linkupbot",
     "id": "linkupbot",
     "category": "ai_search_crawler",
@@ -2829,6 +3045,18 @@
     "userAgent": "Mozilla/5.0 (compatible; livelapbot/1.0; +http://example.com/bot)",
     "id": "livelapbot",
     "category": "feed_reader",
+    "matched": true
+  },
+  {
+    "userAgent": "loadedbot",
+    "id": "loadedbot",
+    "category": "search_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; loadedbot/1.0; +http://example.com/bot)",
+    "id": "loadedbot",
+    "category": "search_crawler",
     "matched": true
   },
   {
@@ -2865,6 +3093,18 @@
     "userAgent": "Mozilla/5.0 (compatible; manus-user/1.0; +http://example.com/bot)",
     "id": "manus-user",
     "category": "ai_agent",
+    "matched": true
+  },
+  {
+    "userAgent": "search.marginalia.nu",
+    "id": "marginalia",
+    "category": "search_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; search.marginalia.nu/1.0; +http://example.com/bot)",
+    "id": "marginalia",
+    "category": "search_crawler",
     "matched": true
   },
   {
@@ -3144,6 +3384,18 @@
     "matched": true
   },
   {
+    "userAgent": "mwmbl-crawler",
+    "id": "mwmbl-crawler",
+    "category": "search_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; mwmbl-crawler/1.0; +http://example.com/bot)",
+    "id": "mwmbl-crawler",
+    "category": "search_crawler",
+    "matched": true
+  },
+  {
     "userAgent": "ntentbot",
     "id": "ntentbot",
     "category": "search_crawler",
@@ -3177,6 +3429,18 @@
     "userAgent": "Mozilla/5.0 (compatible; naverbot/1.0; +http://example.com/bot)",
     "id": "naver",
     "category": "search_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "navubot",
+    "id": "navubot",
+    "category": "ai_search_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; navubot/1.0; +http://example.com/bot)",
+    "id": "navubot",
+    "category": "ai_search_crawler",
     "matched": true
   },
   {
@@ -3432,6 +3696,30 @@
     "matched": true
   },
   {
+    "userAgent": "opengraph.io",
+    "id": "opengraph-io",
+    "category": "fetcher",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; opengraph.io/1.0; +http://example.com/bot)",
+    "id": "opengraph-io",
+    "category": "fetcher",
+    "matched": true
+  },
+  {
+    "userAgent": "opensourcefinderbot",
+    "id": "opensourcefinderbot",
+    "category": "commercial_scraper",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; opensourcefinderbot/1.0; +http://example.com/bot)",
+    "id": "opensourcefinderbot",
+    "category": "commercial_scraper",
+    "matched": true
+  },
+  {
     "userAgent": "operator",
     "id": "operator",
     "category": "ai_agent",
@@ -3648,6 +3936,18 @@
     "matched": true
   },
   {
+    "userAgent": "prompsitcrawler",
+    "id": "prompsitcrawler",
+    "category": "training_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; prompsitcrawler/1.0; +http://example.com/bot)",
+    "id": "prompsitcrawler",
+    "category": "training_crawler",
+    "matched": true
+  },
+  {
     "userAgent": "puppeteer",
     "id": "puppeteer",
     "category": "headless_browser",
@@ -3705,6 +4005,18 @@
     "userAgent": "Mozilla/5.0 (compatible; qodercli/1.0; +http://example.com/bot)",
     "id": "qoder",
     "category": "ai_agent",
+    "matched": true
+  },
+  {
+    "userAgent": "qualifiedbot",
+    "id": "qualifiedbot",
+    "category": "ai_search_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; qualifiedbot/1.0; +http://example.com/bot)",
+    "id": "qualifiedbot",
+    "category": "ai_search_crawler",
     "matched": true
   },
   {
@@ -3972,6 +4284,18 @@
     "matched": true
   },
   {
+    "userAgent": "screpy",
+    "id": "screpybot",
+    "category": "seo_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; screpy/1.0; +http://example.com/bot)",
+    "id": "screpybot",
+    "category": "seo_crawler",
+    "matched": true
+  },
+  {
     "userAgent": "scrunchbot",
     "id": "scrunchbot",
     "category": "seo_crawler",
@@ -4005,6 +4329,18 @@
     "userAgent": "Mozilla/5.0 (compatible; searchgpt/1.0; +http://example.com/bot)",
     "id": "searchgpt",
     "category": "ai_search_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "seekportbot",
+    "id": "seekportbot",
+    "category": "search_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; seekportbot/1.0; +http://example.com/bot)",
+    "id": "seekportbot",
+    "category": "search_crawler",
     "matched": true
   },
   {
@@ -4065,6 +4401,18 @@
     "userAgent": "Mozilla/5.0 (compatible; sentibot/1.0; +http://example.com/bot)",
     "id": "sentibot",
     "category": "training_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "seobilitybot",
+    "id": "seobilitybot",
+    "category": "seo_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; seobilitybot/1.0; +http://example.com/bot)",
+    "id": "seobilitybot",
+    "category": "seo_crawler",
     "matched": true
   },
   {
@@ -4152,6 +4500,18 @@
     "matched": true
   },
   {
+    "userAgent": "sitedecaybot",
+    "id": "sitedecaybot",
+    "category": "seo_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; sitedecaybot/1.0; +http://example.com/bot)",
+    "id": "sitedecaybot",
+    "category": "seo_crawler",
+    "matched": true
+  },
+  {
     "userAgent": "sitebulb",
     "id": "sitebulb",
     "category": "seo_crawler",
@@ -4160,6 +4520,18 @@
   {
     "userAgent": "Mozilla/5.0 (compatible; sitebulb/1.0; +http://example.com/bot)",
     "id": "sitebulb",
+    "category": "seo_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "sitecheck-sitecrawl",
+    "id": "siteimprove",
+    "category": "seo_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; sitecheck-sitecrawl/1.0; +http://example.com/bot)",
+    "id": "siteimprove",
     "category": "seo_crawler",
     "matched": true
   },
@@ -4233,6 +4605,30 @@
     "userAgent": "Mozilla/5.0 (compatible; sogou/1.0; +http://example.com/bot)",
     "id": "sogou",
     "category": "search_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "solvedearthlivenessbot",
+    "id": "solvedearthlivenessbot",
+    "category": "monitoring",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; solvedearthlivenessbot/1.0; +http://example.com/bot)",
+    "id": "solvedearthlivenessbot",
+    "category": "monitoring",
+    "matched": true
+  },
+  {
+    "userAgent": "solvedearthpricebot",
+    "id": "solvedearthpricebot",
+    "category": "commercial_scraper",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; solvedearthpricebot/1.0; +http://example.com/bot)",
+    "id": "solvedearthpricebot",
+    "category": "commercial_scraper",
     "matched": true
   },
   {
@@ -4368,6 +4764,30 @@
     "matched": true
   },
   {
+    "userAgent": "t2bot/",
+    "id": "t2bot",
+    "category": "search_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; t2bot//1.0; +http://example.com/bot)",
+    "id": "t2bot",
+    "category": "search_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "taboolabot",
+    "id": "taboolabot",
+    "category": "fetcher",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; taboolabot/1.0; +http://example.com/bot)",
+    "id": "taboolabot",
+    "category": "fetcher",
+    "matched": true
+  },
+  {
     "userAgent": "talarionsearchbot",
     "id": "talarionsearchbot",
     "category": "ai_search_crawler",
@@ -4460,6 +4880,18 @@
   {
     "userAgent": "Mozilla/5.0 (compatible; tokenfoundrybot/1.0; +http://example.com/bot)",
     "id": "tokenfoundrybot",
+    "category": "training_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "trainingdatafoundationbot",
+    "id": "trainingdatafoundationbot",
+    "category": "training_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; trainingdatafoundationbot/1.0; +http://example.com/bot)",
+    "id": "trainingdatafoundationbot",
     "category": "training_crawler",
     "matched": true
   },
@@ -4821,6 +5253,18 @@
     "userAgent": "Mozilla/5.0 (compatible; zanistabot/1.0; +http://example.com/bot)",
     "id": "zanistabot",
     "category": "ai_search_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "zoominfobot",
+    "id": "zoominfobot",
+    "category": "commercial_scraper",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; zoominfobot/1.0; +http://example.com/bot)",
+    "id": "zoominfobot",
+    "category": "commercial_scraper",
     "matched": true
   },
   {
