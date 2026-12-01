@@ -1428,6 +1428,18 @@
     "matched": true
   },
   {
+    "userAgent": "epochal-search",
+    "id": "epochal-search",
+    "category": "search_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; epochal-search/1.0; +http://example.com/bot)",
+    "id": "epochal-search",
+    "category": "search_crawler",
+    "matched": true
+  },
+  {
     "userAgent": "exasearchbot",
     "id": "exa",
     "category": "ai_search_crawler",
@@ -2832,6 +2844,18 @@
     "matched": true
   },
   {
+    "userAgent": "loadedbot",
+    "id": "loadedbot",
+    "category": "search_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; loadedbot/1.0; +http://example.com/bot)",
+    "id": "loadedbot",
+    "category": "search_crawler",
+    "matched": true
+  },
+  {
     "userAgent": "mj12bot",
     "id": "mj12bot",
     "category": "seo_crawler",
@@ -3144,6 +3168,18 @@
     "matched": true
   },
   {
+    "userAgent": "mwmbl-crawler",
+    "id": "mwmbl-crawler",
+    "category": "search_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; mwmbl-crawler/1.0; +http://example.com/bot)",
+    "id": "mwmbl-crawler",
+    "category": "search_crawler",
+    "matched": true
+  },
+  {
     "userAgent": "ntentbot",
     "id": "ntentbot",
     "category": "search_crawler",
@@ -3429,6 +3465,18 @@
     "userAgent": "Mozilla/5.0 (compatible; opencode-user/1.0; +http://example.com/bot)",
     "id": "opencode-user",
     "category": "ai_agent",
+    "matched": true
+  },
+  {
+    "userAgent": "opensourcefinderbot",
+    "id": "opensourcefinderbot",
+    "category": "commercial_scraper",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; opensourcefinderbot/1.0; +http://example.com/bot)",
+    "id": "opensourcefinderbot",
+    "category": "commercial_scraper",
     "matched": true
   },
   {
@@ -4152,6 +4200,18 @@
     "matched": true
   },
   {
+    "userAgent": "sitedecaybot",
+    "id": "sitedecaybot",
+    "category": "seo_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; sitedecaybot/1.0; +http://example.com/bot)",
+    "id": "sitedecaybot",
+    "category": "seo_crawler",
+    "matched": true
+  },
+  {
     "userAgent": "sitebulb",
     "id": "sitebulb",
     "category": "seo_crawler",
@@ -4233,6 +4293,30 @@
     "userAgent": "Mozilla/5.0 (compatible; sogou/1.0; +http://example.com/bot)",
     "id": "sogou",
     "category": "search_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "solvedearthlivenessbot",
+    "id": "solvedearthlivenessbot",
+    "category": "monitoring",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; solvedearthlivenessbot/1.0; +http://example.com/bot)",
+    "id": "solvedearthlivenessbot",
+    "category": "monitoring",
+    "matched": true
+  },
+  {
+    "userAgent": "solvedearthpricebot",
+    "id": "solvedearthpricebot",
+    "category": "commercial_scraper",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; solvedearthpricebot/1.0; +http://example.com/bot)",
+    "id": "solvedearthpricebot",
+    "category": "commercial_scraper",
     "matched": true
   },
   {
@@ -4368,6 +4452,18 @@
     "matched": true
   },
   {
+    "userAgent": "t2bot/",
+    "id": "t2bot",
+    "category": "search_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; t2bot//1.0; +http://example.com/bot)",
+    "id": "t2bot",
+    "category": "search_crawler",
+    "matched": true
+  },
+  {
     "userAgent": "talarionsearchbot",
     "id": "talarionsearchbot",
     "category": "ai_search_crawler",
@@ -4460,6 +4556,18 @@
   {
     "userAgent": "Mozilla/5.0 (compatible; tokenfoundrybot/1.0; +http://example.com/bot)",
     "id": "tokenfoundrybot",
+    "category": "training_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "trainingdatafoundationbot",
+    "id": "trainingdatafoundationbot",
+    "category": "training_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; trainingdatafoundationbot/1.0; +http://example.com/bot)",
+    "id": "trainingdatafoundationbot",
     "category": "training_crawler",
     "matched": true
   },
