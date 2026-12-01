@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.35.0] - 2026-12-01
+
+### Added
+
+- The bot registry is regenerated from the current source: 440 agents, up from 403. New entries include Devin, Linkup-User, BLEXBot, SeekportBot, Marginalia, ZoominfoBot, CriteoBot, Taboolabot and the Algolia, Coveo and AddSearch site-search crawlers.
+
 ## [0.34.0] - 2026-11-29
 
 ### Added
