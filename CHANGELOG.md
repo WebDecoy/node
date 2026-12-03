@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.36.0] - 2026-12-03
+
+### Added
+
+- The bot registry is regenerated from the current source: 454 agents, up from 440. New entries include AprycoBot, Vercatus, SealKeeperBot, TLDWPBot, UncoveredListBot and Stripe's MerchantSecurityScanner.
+
 ## [0.35.0] - 2026-12-01
 
 ### Added
