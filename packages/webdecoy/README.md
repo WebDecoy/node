@@ -11,6 +11,8 @@ TypeScript bot detection and protection for Node.js and edge runtimes. Run honey
 
 Full documentation: [docs.webdecoy.com/sdk-plugins/node-sdk](https://docs.webdecoy.com/sdk-plugins/node-sdk/). Copy-paste install snippets for every stack: [docs.webdecoy.com/installation/install-with-ai](https://docs.webdecoy.com/installation/install-with-ai/).
 
+Want dashboard reporting? [Create a free WebDecoy account](https://app.webdecoy.com/login?intent=signup&utm_source=npm&utm_medium=package_readme&utm_campaign=node_sdk_install), add your site, and configure a server-side API key. Local rules do not require an account or key.
+
 **[Try the Express playground in your browser](https://stackblitz.com/github/WebDecoy/node/tree/main/playgrounds/express?file=app.mjs)** · [Watch the 30-second demo](https://youtu.be/4jeuH3tKeos)
 
 ## Using a framework? Install its adapter
