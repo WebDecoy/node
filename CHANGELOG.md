@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.36.1] - 2026-12-05
+
+### Changed
+
+- The `@webdecoy/node` README now links to the free WebDecoy account for dashboard reporting, and says that local rules need no account or key. No code changes.
+- Development dependencies: `cross-spawn` and `ws` are pinned to patched versions. Neither ships in the published packages.
+
 ## [0.36.0] - 2026-12-03
 
 ### Added
