@@ -79,6 +79,8 @@ export interface BehavioralSignals {
   keyHoldAvg?: number;
   /** Count of recent scroll events and largest CSS pixel step between them. */
   scrollMorphology?: { samples?: number; maxStep?: number };
+  /** Bounded, content-free action windows used only for observe-only actor timelines. */
+  actionWindows?: unknown;
   microTremorScore?: number;
   approachDirectness?: number;
   clickPrecision?: number;
@@ -358,7 +360,7 @@ export interface Verdict {
   /** Every triggered detection. */
   detections: Detection[];
   /** Scroll diagnostics returned when the browser supplied enough usable evidence. */
-  observations?: ScrollJumpObservation[];
+  observations?: Array<ScrollJumpObservation | import('./handoff').HandoffObservation>;
   /** Unix seconds at evaluation time. */
   timestamp: number;
 }

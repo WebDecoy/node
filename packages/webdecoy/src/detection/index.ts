@@ -16,6 +16,16 @@ export {
   recommend,
 } from './scoring';
 export { annotateEvidenceFamilies, evidenceFamilyForDetection } from './evidence-family';
+export { observeHumanAgentHandoff, HANDOFF_POLICY } from './handoff';
+export type {
+  ActionKind,
+  ActionWindow,
+  ActionWindows,
+  ActorKind,
+  ActorRun,
+  ControlHandoff,
+  HandoffObservation,
+} from './handoff';
 
 export { DEFAULT_WEIGHTS, AUTOMATION_UA_PATTERNS } from './weights';
 export { isDatacenterIP, DATACENTER_CIDRS } from './ip';
