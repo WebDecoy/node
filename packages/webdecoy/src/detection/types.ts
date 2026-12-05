@@ -311,6 +311,14 @@ export interface ScrollJumpObservation {
   maxStep: number;
 }
 
+/** Descriptive timing telemetry; never contributes to the enforcement score. */
+export interface RegularInputTimingObservation {
+  id: 'regular-input-timing-v1';
+  mode: 'observe';
+  status: 'detected' | 'clear' | 'unknown';
+  detections: { id: string; reason: string }[];
+}
+
 /** Final verdict returned by {@link DetectionEngine.score}. */
 export interface Verdict {
   /** True when the selected policy's score is below the success threshold (< 0.5). */
@@ -323,8 +331,8 @@ export interface Verdict {
   categoryScores: CategoryScores;
   /** Every triggered detection. */
   detections: Detection[];
-  /** Scroll diagnostics returned when the browser supplied enough usable evidence. */
-  observations?: ScrollJumpObservation[];
+  /** Non-enforcing browser diagnostics; insufficient timing evidence is unknown. */
+  observations?: (ScrollJumpObservation | RegularInputTimingObservation)[];
   /** Unix seconds at evaluation time. */
   timestamp: number;
 }
