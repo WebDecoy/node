@@ -592,7 +592,13 @@ describe('advanced fingerprint detection', () => {
   it.each(fontPlatformFixtures.cases)('matches the reference for $name', ({ fonts, platform, reasons }) => {
     const verdict = score({ environmental: { fontsInfo: fonts, navigator: { platform } } });
     expect(verdict.detections.filter(({ reason }) => /font/i.test(reason))).toEqual(
-      reasons.map(reason => ({ category: 'automation', score: 0.5, confidence: 0.5, reason })),
+      reasons.map(reason => ({
+        category: 'automation',
+        score: 0.5,
+        confidence: 0.5,
+        reason,
+        evidenceFamily: 'platform_coherence',
+      })),
     );
   });
 

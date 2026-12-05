@@ -11,6 +11,38 @@
  * the reference implementation).
  */
 
+export type EvidenceFamily =
+  | 'pointer_absence'
+  | 'pointer_path'
+  | 'pointer_provenance'
+  | 'typing_cadence'
+  | 'field_injection'
+  | 'interaction_speed'
+  | 'interaction_cadence'
+  | 'execution_timing'
+  | 'notification_state'
+  | 'platform_coherence'
+  | 'explicit_automation'
+  | 'proof_of_work'
+  | 'agent_declaration'
+  | 'agent_authentication'
+  | 'network_origin'
+  | 'request_headers'
+  | 'transport_fingerprint'
+  | 'browser_surface'
+  | 'graphics_surface'
+  | 'touch_provenance'
+  | 'touch_path'
+  | 'device_sensors'
+  | 'form_submission'
+  | 'paste_behavior'
+  | 'scroll_behavior'
+  | 'fingerprint_churn'
+  | 'rate_behavior'
+  | 'media_surface'
+  | 'input_capability'
+  | 'unclassified';
+
 /** A single triggered heuristic. */
 export interface Detection {
   /** Scoring bucket this detection contributes to (see {@link Weights}). */
@@ -21,6 +53,8 @@ export interface Detection {
   confidence: number;
   /** Human-readable explanation. */
   reason: string;
+  /** Stable provenance shared by detections derived from the same evidence. */
+  evidenceFamily?: EvidenceFamily;
   /** Optional structured detail (e.g. keystroke-cadence metrics). */
   details?: Record<string, unknown>;
 }
