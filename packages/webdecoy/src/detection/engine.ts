@@ -16,6 +16,7 @@ import type {
   Verdict,
 } from './types';
 import { DEFAULT_WEIGHTS } from './weights';
+import { observeInputTiming } from './input-timing-observation';
 import { observeScrollJump } from './scroll-observation';
 import { isDatacenterIP } from './ip';
 import {
@@ -209,6 +210,8 @@ export class DetectionEngine {
     const currentScore = calculateFinalScore(currentCategoryScores, this.weights);
     const currentRecommendation = recommend(currentScore);
     const scrollObservation = observeScrollJump(signals.behavioral);
+    const timingObservation = observeInputTiming(signals);
+    const observations = [...(scrollObservation ? [scrollObservation] : []), ...(timingObservation ? [timingObservation] : [])];
 
     let candidateCategoryScores: CategoryScores | undefined;
     let candidateScore: number | undefined;
@@ -249,7 +252,7 @@ export class DetectionEngine {
       recommendation,
       categoryScores,
       detections,
-      ...(scrollObservation ? { observations: [scrollObservation] } : {}),
+      ...(observations.length ? { observations } : {}),
       timestamp: Math.floor(Date.now() / 1000),
     };
   }

@@ -31,6 +31,7 @@ export * from './detectors';
 export type {
   Detection,
   ScrollJumpObservation,
+  RegularInputTimingObservation,
   CategoryScores,
   Recommendation,
   Signals,

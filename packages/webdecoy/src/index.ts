@@ -246,6 +246,7 @@ export type {
   ScoringComparison,
   Detection,
   ScrollJumpObservation,
+  RegularInputTimingObservation,
   CategoryScores,
   Recommendation,
   Signals,
