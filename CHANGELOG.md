@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Every embedded CAPTCHA detection now includes a stable `evidenceFamily` for
   diagnostics and future calibration. Evidence-family attribution does not
   change scores, thresholds, or recommendations.
+- Embedded CAPTCHA analysis now exposes an observe-only human/agent handoff
+  timeline when bounded action windows are supplied. Ambiguous windows stay
+  unknown, and the observation does not change scoring or recommendations.
 
 ## [0.36.1] - 2026-12-05
 

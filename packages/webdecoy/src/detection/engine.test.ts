@@ -876,3 +876,30 @@ describe('JA4 from trusted headers', () => {
     expect(hasReasonIncluding(withJA4, 'JA4')).toBe(false);
   });
 });
+
+describe('human-agent handoff observation', () => {
+  it('reports the transition without changing score, recommendation, or detections', () => {
+    const baseline = score({});
+    const verdict = score({ behavioral: { actionWindows: {
+      version: 1,
+      quantumMs: 250,
+      maxWindows: 48,
+      truncated: false,
+      windows: [
+        { t: 0, kind: 'click', events: 1,
+          humanEvidenceFamilies: ['pointer_path'], agentEvidenceFamilies: [] },
+        { t: 4, kind: 'click', events: 1,
+          humanEvidenceFamilies: [], agentEvidenceFamilies: ['pointer_provenance'] },
+      ],
+    } } });
+
+    expect(verdict.score).toBe(baseline.score);
+    expect(verdict.recommendation).toBe(baseline.recommendation);
+    expect(verdict.detections).toEqual(baseline.detections);
+    expect(verdict.observations?.find(({ id }) => id === 'human-agent-handoff-v1')).toMatchObject({
+      mode: 'observe',
+      status: 'detected',
+      handoffs: [{ direction: 'human_to_agent', atQ: 4 }],
+    });
+  });
+});

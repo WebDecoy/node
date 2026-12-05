@@ -18,6 +18,7 @@ import type {
 import { DEFAULT_WEIGHTS } from './weights';
 import { observeScrollJump } from './scroll-observation';
 import { annotateEvidenceFamilies } from './evidence-family';
+import { observeHumanAgentHandoff } from './handoff';
 import { isDatacenterIP } from './ip';
 import {
   InMemoryFingerprintStore,
@@ -211,6 +212,11 @@ export class DetectionEngine {
     const currentScore = calculateFinalScore(currentCategoryScores, this.weights);
     const currentRecommendation = recommend(currentScore);
     const scrollObservation = observeScrollJump(signals.behavioral);
+    const handoffObservation = signals.behavioral?.actionWindows === undefined ? undefined :
+      observeHumanAgentHandoff(signals.behavioral.actionWindows);
+    const observations = [scrollObservation, handoffObservation].filter(
+      (observation): observation is NonNullable<typeof observation> => observation !== undefined,
+    );
 
     let candidateCategoryScores: CategoryScores | undefined;
     let candidateScore: number | undefined;
@@ -251,7 +257,7 @@ export class DetectionEngine {
       recommendation,
       categoryScores,
       detections,
-      ...(scrollObservation ? { observations: [scrollObservation] } : {}),
+      ...(observations.length ? { observations } : {}),
       timestamp: Math.floor(Date.now() / 1000),
     };
   }
