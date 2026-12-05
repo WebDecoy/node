@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Every embedded CAPTCHA detection now includes a stable `evidenceFamily` for
+  diagnostics and future calibration. Evidence-family attribution does not
+  change scores, thresholds, or recommendations.
+
 ## [0.36.1] - 2026-12-05
 
 ### Changed

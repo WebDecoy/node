@@ -15,6 +15,7 @@ export {
   calculateFinalScore,
   recommend,
 } from './scoring';
+export { annotateEvidenceFamilies, evidenceFamilyForDetection } from './evidence-family';
 
 export { DEFAULT_WEIGHTS, AUTOMATION_UA_PATTERNS } from './weights';
 export { isDatacenterIP, DATACENTER_CIDRS } from './ip';
@@ -30,6 +31,7 @@ export * from './detectors';
 
 export type {
   Detection,
+  EvidenceFamily,
   ScrollJumpObservation,
   CategoryScores,
   Recommendation,

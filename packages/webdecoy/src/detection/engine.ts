@@ -17,6 +17,7 @@ import type {
 } from './types';
 import { DEFAULT_WEIGHTS } from './weights';
 import { observeScrollJump } from './scroll-observation';
+import { annotateEvidenceFamilies } from './evidence-family';
 import { isDatacenterIP } from './ip';
 import {
   InMemoryFingerprintStore,
@@ -205,6 +206,7 @@ export class DetectionEngine {
     detections.push(...analyzeAdvancedSignals(signals));
 
     // --- Aggregate -------------------------------------------------------------
+    annotateEvidenceFamilies(detections);
     const currentCategoryScores = calculateCategoryScores(detections, this.weights);
     const currentScore = calculateFinalScore(currentCategoryScores, this.weights);
     const currentRecommendation = recommend(currentScore);
