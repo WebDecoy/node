@@ -19,6 +19,8 @@ export { annotateEvidenceFamilies, evidenceFamilyForDetection } from './evidence
 export { observeHumanAgentHandoff, HANDOFF_POLICY } from './handoff';
 export { observePointerPressProvenance, POINTER_PRESS_PROVENANCE_POLICY } from './pointer-press-provenance';
 export type { PointerPressProvenanceObservation } from './pointer-press-provenance';
+export { observeHiddenPageInput, HIDDEN_PAGE_INPUT_POLICY } from './hidden-page-input';
+export type { HiddenPageInputObservation } from './hidden-page-input';
 export type {
   ActionKind,
   ActionWindow,

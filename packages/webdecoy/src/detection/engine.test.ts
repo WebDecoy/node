@@ -903,3 +903,21 @@ describe('human-agent handoff observation', () => {
     });
   });
 });
+
+describe('hidden-page input observation', () => {
+  it('reports the aggregate without changing score, recommendation, or detections', () => {
+    const baseline = score({});
+    const verdict = score({ behavioral: { inputForensics: { hiddenPageInput: {
+      version: 1, supported: true, maxEvents: 64, truncated: false,
+      hiddenTrustedEvents: 2, hiddenTrustedPointerDowns: 1,
+      hiddenTrustedFocusedEvents: 2, actionKinds: ['keyboard', 'pointer'],
+    } } } });
+    expect(verdict.score).toBe(baseline.score);
+    expect(verdict.recommendation).toBe(baseline.recommendation);
+    expect(verdict.detections).toEqual(baseline.detections);
+    expect(verdict.observations?.find(({ id }) => id === 'hidden-page-input-v1')).toMatchObject({
+      mode: 'observe', status: 'observed', hiddenTrustedEvents: 2,
+      hiddenTrustedPointerDowns: 1, actionKinds: ['keyboard', 'pointer'],
+    });
+  });
+});

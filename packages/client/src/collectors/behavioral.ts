@@ -70,6 +70,7 @@ const MAX_PENDING_KEY_HOLDS = 64;
 const MAX_KEY_HOLD_SAMPLES = 200;
 const MAX_KEY_HOLD_MS = 2_000;
 const MAX_PRESS_PROVENANCE_SAMPLES = 64;
+const MAX_HIDDEN_PAGE_INPUT_EVENTS = 64;
 const KEY_HOLD_MODIFIERS = new Set(['Alt', 'CapsLock', 'Control', 'Meta', 'NumLock', 'ScrollLock', 'Shift']);
 
 export class BehavioralCollector {
@@ -101,6 +102,12 @@ export class BehavioralCollector {
   private samePointMovePresses = 0;
   private readonly pressPlaces = new Set<string>();
   private pressProvenanceTruncated = false;
+  private hiddenPageInputSupported: boolean;
+  private hiddenTrustedEvents = 0;
+  private hiddenTrustedPointerDowns = 0;
+  private hiddenTrustedFocusedEvents = 0;
+  private readonly hiddenInputKinds = new Set<'keyboard' | 'pointer'>();
+  private hiddenPageInputTruncated = false;
 
   constructor(options: { collectKeyHolds?: boolean } = {}) {
     if (options.collectKeyHolds) this.pendingKeyHolds = new Map();
@@ -121,6 +128,9 @@ export class BehavioralCollector {
     this.lastVelocity = null;
     this.eventDeltas = [];
     this.pressProvenanceSupported = typeof window !== 'undefined' && 'PointerEvent' in window;
+    this.hiddenPageInputSupported = typeof document !== 'undefined'
+      && typeof document.visibilityState === 'string'
+      && typeof document.hasFocus === 'function';
   }
 
   recordMouseMove(e: MouseEvent): void {
@@ -187,6 +197,7 @@ export class BehavioralCollector {
 
   recordKeyEvent(e: KeyboardEvent): void {
     const now = performance.now();
+    if (e.type === 'keydown') this.recordHiddenPageInput(e, 'keyboard');
     this.keyEvents.push({
       type: e.type,
       keyLength: e.key ? e.key.length : 0, // Don't store actual keys
@@ -248,6 +259,7 @@ export class BehavioralCollector {
 
   recordPointer(e: PointerEvent): void {
     const now = performance.now();
+    if (e.type === 'pointerdown') this.recordHiddenPageInput(e, 'pointer');
     if (e.type === 'pointermove') {
       this.pointerMoveSerial++;
       this.lastPointerMove = {
@@ -310,6 +322,31 @@ export class BehavioralCollector {
       zeroPressurePresses: this.zeroPressurePresses,
       samePointMovePresses: this.samePointMovePresses,
       distinctPressPlaces: this.pressPlaces.size,
+    };
+  }
+
+  private recordHiddenPageInput(e: Event, kind: 'keyboard' | 'pointer'): void {
+    if (!this.hiddenPageInputSupported || e.isTrusted !== true || document.visibilityState !== 'hidden') return;
+    if (this.hiddenTrustedEvents >= MAX_HIDDEN_PAGE_INPUT_EVENTS) {
+      this.hiddenPageInputTruncated = true;
+      return;
+    }
+    this.hiddenTrustedEvents++;
+    if (kind === 'pointer') this.hiddenTrustedPointerDowns++;
+    if (document.hasFocus()) this.hiddenTrustedFocusedEvents++;
+    this.hiddenInputKinds.add(kind);
+  }
+
+  private analyzeHiddenPageInput(): Record<string, unknown> {
+    return {
+      version: 1,
+      supported: this.hiddenPageInputSupported,
+      maxEvents: MAX_HIDDEN_PAGE_INPUT_EVENTS,
+      truncated: this.hiddenPageInputTruncated,
+      hiddenTrustedEvents: this.hiddenTrustedEvents,
+      hiddenTrustedPointerDowns: this.hiddenTrustedPointerDowns,
+      hiddenTrustedFocusedEvents: this.hiddenTrustedFocusedEvents,
+      actionKinds: Array.from(this.hiddenInputKinds).sort(),
     };
   }
 
@@ -414,7 +451,10 @@ export class BehavioralCollector {
       focusEvents: this.focusEvents.length,
       clickData: this.clickData,
       interactionDuration: Date.now() - this.startTime,
-      inputForensics: { pressProvenance: this.analyzePressProvenance() },
+      inputForensics: {
+        pressProvenance: this.analyzePressProvenance(),
+        hiddenPageInput: this.analyzeHiddenPageInput(),
+      },
       ...touchAnalysis,
       ...pointerAnalysis,
       ...keyHolds
@@ -708,7 +748,10 @@ export class BehavioralCollector {
       keyEvents: this.keyEvents.length,
       touchEvents: this.touchEvents.length, focusEvents: this.focusEvents.length,
       clickData: this.clickData, interactionDuration: Date.now() - this.startTime,
-      inputForensics: { pressProvenance: this.analyzePressProvenance() },
+      inputForensics: {
+        pressProvenance: this.analyzePressProvenance(),
+        hiddenPageInput: this.analyzeHiddenPageInput(),
+      },
       ...this._analyzeTouchPoints(this.touchEvents),
       ...this._analyzePointerPoints(this.pointerPoints)
     };

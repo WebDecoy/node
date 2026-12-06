@@ -330,6 +330,14 @@ DOM content, or raw paths. Touch, pen, keyboard activation, missing, truncated,
 and malformed data stay unknown, and the entry never changes scoring or the
 recommendation.
 
+`hidden-page-input-v1` describes trusted pointer presses and keyboard actions
+delivered while `document.visibilityState` was `hidden`. It retains at most 64
+actions per page lifecycle as counts and the coarse kinds `pointer` and
+`keyboard`; no keys, text, coordinates, selectors, targets, or page content are
+kept. Foreground and script-dispatched events are excluded. Absence,
+unsupported browsers, and malformed summaries remain `unknown`, never
+`clear`. The observation has no score or recommendation effect.
+
 The default `weighted-mean-v1` policy preserves the original SDK behavior. Pass `onScoringComparison` to the server adapter, `Captcha`, or `DetectionEngine` to receive that baseline and the `noisy-or-floors-v1` score and recommendation on the server. Both scores use your configured category weights. The noisy-OR policy applies a decisive score floor to explicit WebDriver declarations and known driver injection signals in enabled categories. It also applies a corroboration floor when measured interaction and known driver findings agree.
 
 After validating the comparison in your traffic, pass `scoringPolicy: 'noisy-or-floors-v1'` to enforce it for verification and token issuance. The option is available on `DetectionEngine`, `Captcha`, and every CAPTCHA server adapter; unknown policy names throw instead of silently falling back.

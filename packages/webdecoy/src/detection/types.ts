@@ -82,7 +82,7 @@ export interface BehavioralSignals {
   /** Bounded, content-free action windows used only for observe-only actor timelines. */
   actionWindows?: unknown;
   /** Bounded press counts; coordinates and page identity never leave the collector. */
-  inputForensics?: { pressProvenance?: unknown; [key: string]: unknown };
+  inputForensics?: { pressProvenance?: unknown; hiddenPageInput?: unknown; [key: string]: unknown };
   microTremorScore?: number;
   approachDirectness?: number;
   clickPrecision?: number;
@@ -366,6 +366,7 @@ export interface Verdict {
     | ScrollJumpObservation
     | import('./handoff').HandoffObservation
     | import('./pointer-press-provenance').PointerPressProvenanceObservation
+    | import('./hidden-page-input').HiddenPageInputObservation
   >;
   /** Unix seconds at evaluation time. */
   timestamp: number;
