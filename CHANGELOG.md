@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.37.1] - 2026-12-06
+
+### Changed
+
+- The bot registry is regenerated from the current source: 469 agents, up from 454. New entries include Quantcastbot, EzoicBot, the QUIC.cloud Bot, Akkoma link previews, BertinaBot, WellknownBot, StrataDB-Bot and TechLeadsBot.
+
 ## [0.37.0] - 2026-12-05
 
 ### Added
