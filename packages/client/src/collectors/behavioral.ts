@@ -69,6 +69,7 @@ interface ClickData {
 const MAX_PENDING_KEY_HOLDS = 64;
 const MAX_KEY_HOLD_SAMPLES = 200;
 const MAX_KEY_HOLD_MS = 2_000;
+const MAX_PRESS_PROVENANCE_SAMPLES = 64;
 const KEY_HOLD_MODIFIERS = new Set(['Alt', 'CapsLock', 'Control', 'Meta', 'NumLock', 'ScrollLock', 'Shift']);
 
 export class BehavioralCollector {
@@ -91,6 +92,15 @@ export class BehavioralCollector {
   private readonly pendingKeyHolds?: Map<string, number>;
   private keyHoldSamples = 0;
   private keyHoldTotalMs = 0;
+  private pressProvenanceSupported: boolean;
+  private pointerMoveSerial = 0;
+  private lastConsumedPointerMoveSerial = 0;
+  private lastPointerMove: { x: number; y: number; t: number; serial: number; pointerType: string } | null = null;
+  private mousePresses = 0;
+  private zeroPressurePresses = 0;
+  private samePointMovePresses = 0;
+  private readonly pressPlaces = new Set<string>();
+  private pressProvenanceTruncated = false;
 
   constructor(options: { collectKeyHolds?: boolean } = {}) {
     if (options.collectKeyHolds) this.pendingKeyHolds = new Map();
@@ -110,6 +120,7 @@ export class BehavioralCollector {
     this.lastMouseTime = null;
     this.lastVelocity = null;
     this.eventDeltas = [];
+    this.pressProvenanceSupported = typeof window !== 'undefined' && 'PointerEvent' in window;
   }
 
   recordMouseMove(e: MouseEvent): void {
@@ -236,10 +247,23 @@ export class BehavioralCollector {
   }
 
   recordPointer(e: PointerEvent): void {
+    const now = performance.now();
+    if (e.type === 'pointermove') {
+      this.pointerMoveSerial++;
+      this.lastPointerMove = {
+        x: e.clientX,
+        y: e.clientY,
+        t: now,
+        serial: this.pointerMoveSerial,
+        pointerType: e.pointerType || 'unknown',
+      };
+    } else if (e.type === 'pointerdown') {
+      this.recordPressProvenance(e, now);
+    }
     this.pointerPoints.push({
       x: e.clientX,
       y: e.clientY,
-      t: performance.now(),
+      t: now,
       type: e.type,
       pressure: typeof e.pressure === 'number' ? e.pressure : 0,
       tiltX: typeof e.tiltX === 'number' ? e.tiltX : 0,
@@ -248,6 +272,45 @@ export class BehavioralCollector {
       pointerType: e.pointerType || 'unknown'
     });
     if (this.pointerPoints.length > 500) this.pointerPoints.shift();
+  }
+
+  private recordPressProvenance(e: PointerEvent, now: number): void {
+    this.pressProvenanceSupported = true;
+    if (e.pointerType !== 'mouse' || e.isPrimary === false || e.button !== 0 ||
+        !Number.isFinite(e.clientX) || !Number.isFinite(e.clientY) || !Number.isFinite(e.pressure)) return;
+    if (this.mousePresses >= MAX_PRESS_PROVENANCE_SAMPLES) {
+      this.pressProvenanceTruncated = true;
+      return;
+    }
+    this.mousePresses++;
+    if (e.pressure === 0) this.zeroPressurePresses++;
+    const move = this.lastPointerMove;
+    if (move?.pointerType === 'mouse' && move.serial > this.lastConsumedPointerMoveSerial &&
+        now >= move.t && now - move.t <= 2_000 && Math.hypot(e.clientX - move.x, e.clientY - move.y) <= 1) {
+      this.samePointMovePresses++;
+    }
+    if (move) this.lastConsumedPointerMoveSerial = Math.max(this.lastConsumedPointerMoveSerial, move.serial);
+
+    const width = Math.max(document.documentElement?.clientWidth || 0, window.innerWidth || 0);
+    const height = Math.max(document.documentElement?.clientHeight || 0, window.innerHeight || 0);
+    if (width > 0 && height > 0) {
+      const column = Math.min(15, Math.max(0, Math.floor(e.clientX / width * 16)));
+      const row = Math.min(15, Math.max(0, Math.floor(e.clientY / height * 16)));
+      this.pressPlaces.add(`${column}:${row}`);
+    }
+  }
+
+  private analyzePressProvenance(): Record<string, unknown> {
+    return {
+      version: 1,
+      supported: this.pressProvenanceSupported,
+      maxPresses: MAX_PRESS_PROVENANCE_SAMPLES,
+      truncated: this.pressProvenanceTruncated,
+      mousePresses: this.mousePresses,
+      zeroPressurePresses: this.zeroPressurePresses,
+      samePointMovePresses: this.samePointMovePresses,
+      distinctPressPlaces: this.pressPlaces.size,
+    };
   }
 
   recordFocus(e: FocusEvent): void {
@@ -351,6 +414,7 @@ export class BehavioralCollector {
       focusEvents: this.focusEvents.length,
       clickData: this.clickData,
       interactionDuration: Date.now() - this.startTime,
+      inputForensics: { pressProvenance: this.analyzePressProvenance() },
       ...touchAnalysis,
       ...pointerAnalysis,
       ...keyHolds
@@ -644,6 +708,7 @@ export class BehavioralCollector {
       keyEvents: this.keyEvents.length,
       touchEvents: this.touchEvents.length, focusEvents: this.focusEvents.length,
       clickData: this.clickData, interactionDuration: Date.now() - this.startTime,
+      inputForensics: { pressProvenance: this.analyzePressProvenance() },
       ...this._analyzeTouchPoints(this.touchEvents),
       ...this._analyzePointerPoints(this.pointerPoints)
     };

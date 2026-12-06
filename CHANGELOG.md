@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Add bounded, observe-only pointer press provenance to the browser collector
+  and embedded CAPTCHA engine. It reports counts and ratios only after enough
+  primary-mouse actions; touch, pen, keyboard, unsupported, truncated, and
+  malformed inputs remain unknown. It never returns coordinates or page
+  identity and does not change scoring or recommendations.
+
 ## [0.37.1] - 2026-12-06
 
 ### Changed

@@ -322,6 +322,14 @@ Mount the endpoints with your adapter (`webdecoyCaptcha` in Express, `webdecoyCa
 
 When the browser provides usable scroll samples, `/verify` and `/score` return an `observations` entry with the ID `large-scroll-step-v1`. It summarizes the sample count and largest step in CSS pixels for diagnostics.
 
+The browser collector also supplies `pointer-press-provenance-v1` after at
+least three eligible primary-mouse presses. This observe-only entry contains
+bounded counts and ratios for pressure, fresh move-to-press approaches, and
+coarse repeated placement. It never contains coordinates, selectors, targets,
+DOM content, or raw paths. Touch, pen, keyboard activation, missing, truncated,
+and malformed data stay unknown, and the entry never changes scoring or the
+recommendation.
+
 The default `weighted-mean-v1` policy preserves the original SDK behavior. Pass `onScoringComparison` to the server adapter, `Captcha`, or `DetectionEngine` to receive that baseline and the `noisy-or-floors-v1` score and recommendation on the server. Both scores use your configured category weights. The noisy-OR policy applies a decisive score floor to explicit WebDriver declarations and known driver injection signals in enabled categories. It also applies a corroboration floor when measured interaction and known driver findings agree.
 
 After validating the comparison in your traffic, pass `scoringPolicy: 'noisy-or-floors-v1'` to enforce it for verification and token issuance. The option is available on `DetectionEngine`, `Captcha`, and every CAPTCHA server adapter; unknown policy names throw instead of silently falling back.

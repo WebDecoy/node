@@ -81,6 +81,8 @@ export interface BehavioralSignals {
   scrollMorphology?: { samples?: number; maxStep?: number };
   /** Bounded, content-free action windows used only for observe-only actor timelines. */
   actionWindows?: unknown;
+  /** Bounded press counts; coordinates and page identity never leave the collector. */
+  inputForensics?: { pressProvenance?: unknown; [key: string]: unknown };
   microTremorScore?: number;
   approachDirectness?: number;
   clickPrecision?: number;
@@ -360,7 +362,11 @@ export interface Verdict {
   /** Every triggered detection. */
   detections: Detection[];
   /** Scroll diagnostics returned when the browser supplied enough usable evidence. */
-  observations?: Array<ScrollJumpObservation | import('./handoff').HandoffObservation>;
+  observations?: Array<
+    | ScrollJumpObservation
+    | import('./handoff').HandoffObservation
+    | import('./pointer-press-provenance').PointerPressProvenanceObservation
+  >;
   /** Unix seconds at evaluation time. */
   timestamp: number;
 }
