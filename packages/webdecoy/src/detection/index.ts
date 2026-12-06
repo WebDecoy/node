@@ -17,6 +17,8 @@ export {
 } from './scoring';
 export { annotateEvidenceFamilies, evidenceFamilyForDetection } from './evidence-family';
 export { observeHumanAgentHandoff, HANDOFF_POLICY } from './handoff';
+export { observePointerPressProvenance, POINTER_PRESS_PROVENANCE_POLICY } from './pointer-press-provenance';
+export type { PointerPressProvenanceObservation } from './pointer-press-provenance';
 export type {
   ActionKind,
   ActionWindow,
