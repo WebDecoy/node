@@ -18,6 +18,7 @@ import type {
 import { DEFAULT_WEIGHTS } from './weights';
 import { observeScrollJump } from './scroll-observation';
 import { observePointerPressProvenance } from './pointer-press-provenance';
+import { observeHiddenPageInput } from './hidden-page-input';
 import { annotateEvidenceFamilies } from './evidence-family';
 import { observeHumanAgentHandoff } from './handoff';
 import { isDatacenterIP } from './ip';
@@ -217,7 +218,9 @@ export class DetectionEngine {
       observeHumanAgentHandoff(signals.behavioral.actionWindows);
     const pressObservation = signals.behavioral?.inputForensics?.pressProvenance === undefined ? undefined :
       observePointerPressProvenance(signals.behavioral.inputForensics.pressProvenance);
-    const observations = [scrollObservation, handoffObservation, pressObservation].filter(
+    const hiddenInputObservation = signals.behavioral?.inputForensics?.hiddenPageInput === undefined ? undefined :
+      observeHiddenPageInput(signals.behavioral.inputForensics.hiddenPageInput);
+    const observations = [scrollObservation, handoffObservation, pressObservation, hiddenInputObservation].filter(
       (observation): observation is NonNullable<typeof observation> => observation !== undefined,
     );
 
