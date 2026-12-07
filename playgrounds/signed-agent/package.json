@@ -9,6 +9,6 @@
     "start": "node demo.mjs",
     "test": "node --test proof.test.mjs"
   },
-  "dependencies": { "@webdecoy/node": "0.31.0" },
+  "dependencies": { "@webdecoy/node": "0.36.0" },
   "engines": { "node": ">=20" }
 }
