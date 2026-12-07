@@ -497,6 +497,11 @@ need to keep. This augments the keyless rules; it does not replace them.
 
 Full guide: [**Catching a real browser that isn't a real user**](docs/client-signals.md).
 
+Before changing an embedded CAPTCHA scoring policy, follow the
+[scoring-policy migration and rollback guide](docs/captcha-scoring-policy-migration.md).
+It keeps new observations comparison-only until independent evidence supports
+promotion and preserves an explicit compatibility pin for fast rollback.
+
 ## Attack signatures
 
 Tripwires catch scanners by the path they ask for. `attackSignatures()` looks at
