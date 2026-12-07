@@ -338,9 +338,24 @@ kept. Foreground and script-dispatched events are excluded. Absence,
 unsupported browsers, and malformed summaries remain `unknown`, never
 `clear`. The observation has no score or recommendation effect.
 
-The default `weighted-mean-v1` policy preserves the original SDK behavior. Pass `onScoringComparison` to the server adapter, `Captcha`, or `DetectionEngine` to receive that baseline and the `noisy-or-floors-v1` score and recommendation on the server. Both scores use your configured category weights. The noisy-OR policy applies a decisive score floor to explicit WebDriver declarations and known driver injection signals in enabled categories. It also applies a corroboration floor when measured interaction and known driver findings agree.
+The default `weighted-mean-v1` policy preserves the original SDK behavior and
+is the recommended explicit policy for new integrations while the independent
+human-control panel remains incomplete. Pass `onScoringComparison` to the
+server adapter, `Captcha`, or `DetectionEngine` to receive that baseline and
+the `noisy-or-floors-v1` score and recommendation on the server. Both scores use
+your configured category weights. The noisy-OR policy applies a decisive score
+floor to explicit WebDriver declarations and known driver injection signals in
+enabled categories. It also applies a corroboration floor when measured
+interaction and known driver findings agree.
 
-After validating the comparison in your traffic, pass `scoringPolicy: 'noisy-or-floors-v1'` to enforce it for verification and token issuance. The option is available on `DetectionEngine`, `Captcha`, and every CAPTCHA server adapter; unknown policy names throw instead of silently falling back.
+After validating the comparison against independently labeled legitimate
+controls in your traffic, pass `scoringPolicy: 'noisy-or-floors-v1'` to enforce
+it for verification and token issuance. Adapter monitor mode does not make this
+token decision monitor-only. The option is available on `DetectionEngine`,
+`Captcha`, and every CAPTCHA server adapter; unknown policy names throw instead
+of silently falling back. See the
+[scoring-policy migration guide](https://github.com/WebDecoy/node/blob/main/docs/captcha-scoring-policy-migration.md)
+for the evidence boundary, staged rollout, compatibility pin, and rollback.
 
 ```ts
 import express from 'express';
@@ -349,7 +364,10 @@ import { Captcha } from '@webdecoy/node';
 
 const app = express();
 app.use(express.json());
-app.use(webdecoyCaptcha({ secret: process.env.WEBDECOY_SECRET })); // required in production
+app.use(webdecoyCaptcha({
+  secret: process.env.WEBDECOY_SECRET, // required in production
+  scoringPolicy: 'weighted-mean-v1',
+}));
 
 const captcha = new Captcha({ secret: process.env.WEBDECOY_SECRET });
 

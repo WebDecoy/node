@@ -249,9 +249,10 @@ describe('Captcha end-to-end', () => {
     expect((await captcha.verifyToken(token!, ip)).reason).toBe('token_already_used');
   });
 
-  it('withholds a token when the noisy-OR floors policy blocks explicit automation', async () => {
+  it('keeps legacy token decisions available as an explicit rollback from noisy-OR floors', async () => {
     const current = new Captcha({ secret: SECRET });
     const enforced = new Captcha({ secret: SECRET, scoringPolicy: 'noisy-or-floors-v1' });
+    const rolledBack = new Captcha({ secret: SECRET, scoringPolicy: 'weighted-mean-v1' });
     const ip = '73.15.22.100';
     const realNow = Date.now();
     const clock = jest.spyOn(Date, 'now').mockReturnValue(realNow);
@@ -259,6 +260,7 @@ describe('Captcha end-to-end', () => {
     try {
       const currentChallenge = await current.issueChallenge('site', ip, 2);
       const enforcedChallenge = await enforced.issueChallenge('site', ip, 2);
+      const rolledBackChallenge = await rolledBack.issueChallenge('site', ip, 2);
       clock.mockReturnValue(realNow + 3000);
 
       const submit = (captcha: Captcha, challenge: ChallengeData) => captcha.verify({
@@ -280,6 +282,7 @@ describe('Captcha end-to-end', () => {
 
       const currentResult = await submit(current, currentChallenge);
       const enforcedResult = await submit(enforced, enforcedChallenge);
+      const rolledBackResult = await submit(rolledBack, rolledBackChallenge);
 
       expect(currentResult).toMatchObject({ success: true, recommendation: 'allow' });
       expect(currentResult.token).toEqual(expect.any(String));
@@ -289,6 +292,12 @@ describe('Captcha end-to-end', () => {
         recommendation: 'block',
         token: null,
       });
+      expect(rolledBackResult).toMatchObject({
+        success: true,
+        recommendation: 'allow',
+        token: expect.any(String),
+      });
+      expect(rolledBackResult.score).toBe(currentResult.score);
     } finally {
       clock.mockRestore();
     }

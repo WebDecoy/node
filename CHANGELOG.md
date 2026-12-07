@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Document the embedded CAPTCHA scoring-policy evidence boundary, explicit
+  compatibility pin, comparison-only rollout, token-decision caveat, and
+  rollback procedure. The default policy and all production decisions are
+  unchanged.
 - Add `hidden-page-input-v1`, a bounded observe-only browser and embedded
   CAPTCHA observation for trusted input delivered while a page reports itself
   hidden. It retains only counts and coarse action kinds, treats absence as
