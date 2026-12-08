@@ -10,8 +10,8 @@
     "test": "node --test app.test.mjs"
   },
   "dependencies": {
-    "@webdecoy/express": "0.31.0",
-    "@webdecoy/node": "0.31.0",
+    "@webdecoy/express": "0.36.1",
+    "@webdecoy/node": "0.36.1",
     "express": "4.22.3"
   },
   "engines": { "node": ">=20" }
