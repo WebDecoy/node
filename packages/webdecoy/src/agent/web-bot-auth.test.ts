@@ -314,6 +314,15 @@ describe('DEFAULT_SIGNED_AGENT_DIRECTORIES', () => {
     expect(DEFAULT_SIGNED_AGENT_DIRECTORIES.map((d) => [d.directory, d.category])).toEqual([
       ['https://chatgpt.com', 'ai_crawlers'],
       ['https://agent.bot.goog', 'ai_crawlers'],
+      ['https://muse.ai', 'ai_crawlers'],
+      ['https://www.meta.com', 'ai_crawlers'],
+      ['https://crawler.exa.ai', 'ai_crawlers'],
+      ['https://exauser.crawler.exa.ai', 'ai_crawlers'],
+      ['https://assistbot.duckduckgo.com', 'ai_crawlers'],
+      ['https://shapbot.parallel.ai', 'ai_crawlers'],
+      ['https://shap-user.parallel.ai', 'ai_crawlers'],
+      ['https://you.com', 'ai_crawlers'],
+      ['https://api.manus.im', 'ai_crawlers'],
       ['https://bot.webdecoy.com', 'monitoring'],
     ]);
   });

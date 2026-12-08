@@ -26,8 +26,8 @@ import { resolveSignatureAgent } from './identity';
 const COLD_RETRY_BACKOFF_MS = 30_000;
 
 /**
- * The default curated allowlist. These are the agents that sign production
- * traffic today; kept in lock-step with the backend's curated list.
+ * The default curated allowlist: the same signers WebDecoy's edge validators
+ * trust, so a request verified at the edge is verified in the SDK too.
  *
  * `https://operator.openai.com` is not listed: that host no longer resolves,
  * so it contributed no keys. OpenAI's signed traffic verifies against the
@@ -35,10 +35,26 @@ const COLD_RETRY_BACKOFF_MS = 30_000;
  *
  * Google Agent is Google's AI browsing agent, not Googlebot. Googlebot does not
  * sign requests and is verified by IP range and reverse DNS instead.
+ *
+ * DuckDuckBot (`https://bot.duckduckgo.com`) is not listed: it sends
+ * Signature-Agent as a bare, unquoted URL, which the parser rejects, so trusting
+ * its key would report its genuine signatures as forged. Cloud browser
+ * platforms are not listed either, because they sign for any of their
+ * customers.
  */
 export const DEFAULT_SIGNED_AGENT_DIRECTORIES: SignedAgentDirectory[] = [
   { name: 'OpenAI ChatGPT', category: 'ai_crawlers', directory: 'https://chatgpt.com' },
   { name: 'Google Agent', category: 'ai_crawlers', directory: 'https://agent.bot.goog' },
+  // Meta's Muse also signs with the Personal Agent Protocol; see poppy.ts.
+  { name: 'Meta Muse', category: 'ai_crawlers', directory: 'https://muse.ai' },
+  { name: 'Meta WebIndexer', category: 'ai_crawlers', directory: 'https://www.meta.com' },
+  { name: 'ExaSearchBot', category: 'ai_crawlers', directory: 'https://crawler.exa.ai' },
+  { name: 'ExaUser', category: 'ai_crawlers', directory: 'https://exauser.crawler.exa.ai' },
+  { name: 'DuckAssistBot', category: 'ai_crawlers', directory: 'https://assistbot.duckduckgo.com' },
+  { name: 'Parallel ShapBot', category: 'ai_crawlers', directory: 'https://shapbot.parallel.ai' },
+  { name: 'Parallel Shap-User', category: 'ai_crawlers', directory: 'https://shap-user.parallel.ai' },
+  { name: 'YouBot', category: 'ai_crawlers', directory: 'https://you.com' },
+  { name: 'Manus', category: 'ai_crawlers', directory: 'https://api.manus.im' },
   { name: 'WebDecoyBot', category: 'monitoring', directory: 'https://bot.webdecoy.com' },
 ];
 

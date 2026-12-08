@@ -12,6 +12,8 @@
  * the same language.
  */
 
+import type { PoppyAgentSource } from './poppy';
+
 /** The four possible outcomes of Web Bot Auth verification. */
 export type AgentStatus =
   /** No Web Bot Auth signature on the request. Ordinary traffic. */
@@ -56,6 +58,18 @@ export interface AgentVerdict {
    * signals unavailable in-process.
    */
   method?: 'signature';
+  /**
+   * Which protocol proved the identity: Web Bot Auth (RFC 9421), the Personal
+   * Agent Protocol (Poppy), or both. Only on `verified`.
+   */
+  protocol?: 'web_bot_auth' | 'poppy' | 'both';
+  /**
+   * True when a verified Personal Agent Protocol session says the agent is
+   * acting for one of its users. It never identifies the user, and it is not
+   * permission to buy, refund or change anything on their behalf: keep your own
+   * checks on those actions.
+   */
+  delegated?: boolean;
   /** Short, non-sensitive reason string for non-verified outcomes (diagnostics). */
   reason?: string;
 }
@@ -84,6 +98,12 @@ export interface AgentVerifierOptions {
    * choose a fetch target, so there is no SSRF surface.
    */
   directories?: SignedAgentDirectory[];
+  /**
+   * Trusted Personal Agent Protocol (Poppy) agents, by client_id. Defaults to
+   * {@link DEFAULT_POPPY_AGENTS} (Meta's Muse). Only these client_ids are ever
+   * fetched. Pass `[]` to turn Poppy verification off.
+   */
+  poppyAgents?: PoppyAgentSource[];
   /**
    * How long a fetched directory stays fresh, in milliseconds. After this the
    * cached keys are still served (stale-while-revalidate) while a background

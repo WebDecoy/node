@@ -209,12 +209,14 @@ export type {
   UpstashStoreOptions,
 } from './rules';
 
-// Local Web Bot Auth verification (RFC 9421, tag "web-bot-auth")
+// Local agent verification: Web Bot Auth (RFC 9421, tag "web-bot-auth") and
+// the Personal Agent Protocol (Poppy)
 export {
   AgentVerifier,
   createAgentVerifier,
   DirectoryCache,
   DEFAULT_SIGNED_AGENT_DIRECTORIES,
+  DEFAULT_POPPY_AGENTS,
 } from './agent';
 
 export type {
@@ -224,6 +226,7 @@ export type {
   AgentRequestInput,
   AgentVerifierOptions,
   SignedAgentDirectory,
+  PoppyAgentSource,
 } from './agent';
 
 // In-process detection engine (ported from FCaptcha)

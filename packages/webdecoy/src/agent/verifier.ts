@@ -11,6 +11,7 @@
 import { DirectoryCache, DEFAULT_SIGNED_AGENT_DIRECTORIES } from './directory';
 import { verifyWebBotAuth, type NormalizedRequest } from './signature';
 import type { AgentRequestInput, AgentVerdict, AgentVerifierOptions } from './types';
+import { DEFAULT_POPPY_AGENTS, PoppyKeyCache, verifyPoppyParts, type PoppyResult } from './poppy';
 
 const DEFAULT_TTL_MS = 6 * 60 * 60 * 1000;
 const DEFAULT_FETCH_TIMEOUT_MS = 5000;
@@ -18,6 +19,7 @@ const DEFAULT_TOLERANCE_SEC = 300;
 
 export class AgentVerifier {
   private readonly cache: DirectoryCache;
+  private readonly poppy: PoppyKeyCache | null;
   private readonly toleranceSec: number;
 
   constructor(options: AgentVerifierOptions = {}) {
@@ -29,11 +31,23 @@ export class AgentVerifier {
       debug: options.debug ?? false,
       fetchImpl: options.fetchImpl ?? fetch,
     });
+    const poppySources = options.poppyAgents ?? DEFAULT_POPPY_AGENTS;
+    this.poppy =
+      poppySources.length === 0
+        ? null
+        : new PoppyKeyCache({
+            sources: poppySources,
+            cacheTtlMs: options.cacheTtlMs ?? DEFAULT_TTL_MS,
+            fetchTimeoutMs: options.fetchTimeoutMs ?? DEFAULT_FETCH_TIMEOUT_MS,
+            fetchImpl: options.fetchImpl ?? fetch,
+            debug: options.debug ?? false,
+          });
   }
 
   /** Pre-fetch trusted directories so the first request verifies warm. */
   warmup(): void {
     this.cache.prime();
+    this.poppy?.prime();
   }
 
   /** Verify a request's Web Bot Auth signature (if any) locally. */
@@ -47,6 +61,27 @@ export class AgentVerifier {
       return { status: 'none' };
     }
 
+    const session = req.headers.get('poppy-session');
+    const [wba, poppy] = await Promise.all([
+      this.verifyWebBotAuth(req),
+      session && this.poppy ? this.verifyPoppy(req, session) : Promise.resolve(null),
+    ]);
+    return combineVerdicts(wba, poppy);
+  }
+
+  private async verifyPoppy(req: NormalizedRequest, session: string): Promise<{ result: PoppyResult; name?: string; category?: string }> {
+    const agents = await this.poppy!.current();
+    const result = await verifyPoppyParts(
+      { method: req.method, url: req.url.href, session, authorization: req.headers.get('authorization') ?? '' },
+      agents,
+      Date.now() / 1000,
+    );
+    if (result.status === 'unknown_key' && result.reason === 'unknown delegation kid') this.poppy!.noteUnknownKid();
+    const agent = 'client_id' in result ? agents.find((a) => a.client_id === result.client_id) : undefined;
+    return { result, name: agent?.name, category: agent?.category };
+  }
+
+  private async verifyWebBotAuth(req: NormalizedRequest): Promise<AgentVerdict> {
     const result = await verifyWebBotAuth(req, this.cache.resolveKey, this.toleranceSec);
 
     switch (result.outcome) {
@@ -75,10 +110,49 @@ export class AgentVerifier {
     }
   }
 
-  /** Cached-key count (diagnostics/tests). */
+  /** Cached Web Bot Auth key count (diagnostics/tests). */
   get cachedKeyCount(): number {
     return this.cache.size;
   }
+}
+
+/**
+ * Merge the Web Bot Auth and Poppy verdicts. A valid signature under either
+ * protocol can only come from the operator, so `verified` wins over the other
+ * protocol's failure; `impersonation` is reported only when nothing verified,
+ * and a session that could not be judged is `claimed`, never a forgery. The
+ * same precedence as WebDecoy's ingest service and edge validators.
+ */
+export function combineVerdicts(
+  wba: AgentVerdict,
+  poppy: { result: PoppyResult; name?: string; category?: string } | null,
+): AgentVerdict {
+  const p = poppy?.result;
+  if (p?.status === 'verified') {
+    if (wba.status === 'verified') return { ...wba, protocol: 'both', delegated: true };
+    return {
+      status: 'verified',
+      method: 'signature',
+      keyId: p.keyid,
+      agentName: p.name,
+      category: p.category,
+      protocol: 'poppy',
+      delegated: true,
+    };
+  }
+  if (wba.status === 'verified') return { ...wba, protocol: 'web_bot_auth' };
+  if (p?.status === 'invalid') {
+    return {
+      status: 'impersonation',
+      method: 'signature',
+      agentName: poppy?.name,
+      category: poppy?.category,
+      reason: `poppy: ${p.reason}`,
+    };
+  }
+  if (wba.status === 'impersonation') return wba;
+  if (p?.status === 'unknown_key' && wba.status === 'none') return { status: 'claimed', reason: `poppy: ${p.reason}` };
+  return wba;
 }
 
 /** Convenience factory mirroring the SDK's other `create*` helpers. */

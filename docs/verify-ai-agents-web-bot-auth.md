@@ -147,7 +147,9 @@ const wd = new WebDecoy({
 });
 ```
 
-Passing `directories` replaces the defaults. A cold lookup can await directory
+The defaults are the 12 signers WebDecoy's edge validators trust, so a request
+verified at the edge also verifies in the SDK. Passing `directories` replaces the
+defaults. A cold lookup can await directory
 fetching; cached keys are reused and stale caches may refresh in the background.
 Do not promise zero network traffic for every verification. Directory reachability
 and key availability affect which requests can be verified.
@@ -155,6 +157,44 @@ and key availability affect which requests can be verified.
 No latency or detection-accuracy claim is established by the local example.
 The Node.js fixture uses Node's crypto module to generate signatures; it does
 not establish browser or edge-runtime compatibility for every provider's profile.
+
+## Personal Agent Protocol (Poppy) sessions
+
+Personal agents that act for one user, such as Meta's Muse, send a
+`Poppy-Session` header on each request: a short-lived token signed with a key
+that the agent's published keys authorize. `detectBot()` checks it alongside the
+Web Bot Auth signature:
+
+- the delegation must be signed by a key published at the agent's `jwks_uri`,
+  and last no more than 24 hours;
+- the session must be signed by the delegated key and bound to this request's
+  method and URL, issued within the last minute or so;
+- when the session names an access token (`ath`), it must match the request's
+  `Authorization` token.
+
+A valid session returns `status: 'verified'`, `protocol: 'poppy'` (or `'both'`
+when the Web Bot Auth signature also verifies) and `delegated: true`. A session
+from a trusted agent that fails a check returns `impersonation`, which the
+`webBotAuth()` rule denies by default. A session from an agent you do not trust,
+or one that cannot be read, returns `claimed`.
+
+When the two protocols disagree, a verified signature wins: only the operator
+can produce one.
+
+```typescript
+import { WebDecoy, DEFAULT_POPPY_AGENTS } from '@webdecoy/node';
+
+const wd = new WebDecoy({
+  webBotAuth: {
+    poppyAgents: [...DEFAULT_POPPY_AGENTS], // pass [] to turn Poppy checks off
+  },
+});
+```
+
+Only the configured `client_id` URLs are fetched, without following redirects.
+Each must return its own URL as `client_id`, and its `jwks_uri` must be https on
+the same host. The session token is never sent anywhere: it carries the user's
+per-site pseudonym.
 
 ## Keep identity and permission separate
 
@@ -172,6 +212,7 @@ a cloud detection.
 
 - [HTTP Message Signatures, RFC 9421](https://www.rfc-editor.org/rfc/rfc9421)
 - [IETF Web Bot Auth working group](https://datatracker.ietf.org/wg/webbotauth/about/)
+- [Personal Agent Protocol 1.0 specification](https://personalagentprotocol.org/docs/1.0/spec)
 - [Cloudflare's Web Bot Auth integration profile](https://developers.cloudflare.com/bots/reference/bot-verification/web-bot-auth/)
 - [SDK verifier implementation](../packages/webdecoy/src/agent/verifier.ts)
 - [Interactive Express tripwire playground](../playgrounds/express/README.md)
