@@ -49,7 +49,7 @@ After you have tried an example, **[star WebDecoy/node](https://github.com/WebDe
 | --- | --- |
 | Detect requests to hidden decoys and scanner-bait paths | [Honeypot tripwires](#why-add-tripwires) |
 | Limit repeated requests to your app or API | [Local rules](#more-local-rules) and [shared rate limits](#rate-limits-across-more-than-one-process) |
-| Check supported signed AI-agent identities | [Web Bot Auth verification](#verify-ai-agents-web-bot-auth) |
+| Check supported signed AI-agent identities | [Web Bot Auth and Personal Agent Protocol verification](#verify-ai-agents-web-bot-auth-and-personal-agent-protocol) |
 | Publish and enforce an AI crawler policy | [One bot policy](#one-bot-policy-published-and-enforced) |
 | Add browser interaction evidence to server decisions | [Client signals](#catching-a-real-browser-that-isnt-a-real-user) |
 | See server-side analysis and detections in a dashboard | [Optional WebDecoy platform](#optional-the-webdecoy-platform-api-key) |
@@ -253,17 +253,19 @@ const wd = new WebDecoy({
 
 - **`rateLimit({ max, window, algorithm?, action?, keyBy?, store? })`** — fixed or sliding window, keyed by IP (or a custom function). No key. See [shared rate limits](#rate-limits-across-more-than-one-process) before you run two replicas.
 - **`tripwire({ paths?, prefixes?, patterns?, includeDefaults? })`** — deterministic honeypot-path detection. No key.
-- **`webBotAuth({ onImpersonation?, onClaimed?, allowCategories? })`** — verify AI-agent signatures (Web Bot Auth / RFC 9421) locally; deny impersonators of known agents. No key.
+- **`webBotAuth({ onImpersonation?, onClaimed?, allowCategories? })`** — verify AI-agent signatures (Web Bot Auth / RFC 9421, and Personal Agent Protocol sessions) locally; deny impersonators of known agents. No key.
 - **`filter({ expression, action? })`** — an expression language over IP reputation/geo (e.g. `ip.tor`, `ip.country in ["CN", "RU"]`). Requires an API key for enrichment.
 - **`attackSignatures({ inspect?, exclude?, action? })`** — deny requests carrying unambiguous injection payloads. No key. See [attack signatures](#attack-signatures).
 
-## Verify AI agents (Web Bot Auth)
+## Verify AI agents (Web Bot Auth and Personal Agent Protocol)
 
 Some AI agents support **cryptographically signed** requests
 ([Web Bot Auth](https://datatracker.ietf.org/wg/webbotauth/about/), RFC 9421).
-WebDecoy verifies those signatures **locally** — on Node and on the edge, with no
-API key and no network on the warm path — so you can tell a real verified agent
-from someone forging its identity.
+Personal agents that act for one user, such as Meta's Muse, also send a
+[Personal Agent Protocol](https://personalagentprotocol.org/docs/1.0/spec)
+(Poppy) session on each request. WebDecoy verifies both **locally**, on Node and
+on the edge, with no API key and no network on the warm path, so you can tell a
+real verified agent from someone forging its identity.
 
 ```typescript
 import { WebDecoy } from '@webdecoy/node';
@@ -274,7 +276,15 @@ const verdict = await wd.detectBot(request); // a WHATWG Request, or { method, u
 // verdict.status: 'verified' | 'impersonation' | 'claimed' | 'none'
 if (verdict.status === 'impersonation') return new Response('Forbidden', { status: 403 });
 if (verdict.status === 'verified') console.log('verified agent:', verdict.agentName, verdict.category);
+// verdict.protocol: 'web_bot_auth' | 'poppy' | 'both'
+// verdict.delegated: true when a Poppy session says the agent acts for a user
 ```
+
+A delegated session never identifies the user, and it is not permission to buy,
+refund or change anything on their behalf: keep your own checks on those actions.
+Trusted signers are curated: 12 Web Bot Auth directories
+(`DEFAULT_SIGNED_AGENT_DIRECTORIES`) and Muse's Poppy client
+(`DEFAULT_POPPY_AGENTS`). Only those are ever fetched.
 
 Or drop it into the rules engine to deny impersonation automatically:
 
@@ -611,7 +621,7 @@ Additional local rules for the `rules` array. `filter()` requires an API key for
 
 ### `webBotAuth(config?)` / `detectBot(request)`
 
-Local Web Bot Auth verification (RFC 9421). `webBotAuth()` returns a `Rule` that denies agent impersonation; `detectBot(request)` returns the verdict directly for custom handling. See the [Web Bot Auth guide](docs/verify-ai-agents-web-bot-auth.md). Exported types: `AgentVerdict`, `AgentStatus`, `AgentCategory`, `WebBotAuthConfig`, `AgentVerifierOptions`, `SignedAgentDirectory`.
+Local Web Bot Auth (RFC 9421) and Personal Agent Protocol verification. `webBotAuth()` returns a `Rule` that denies agent impersonation; `detectBot(request)` returns the verdict directly for custom handling. See the [Web Bot Auth guide](docs/verify-ai-agents-web-bot-auth.md). Exports: `DEFAULT_SIGNED_AGENT_DIRECTORIES`, `DEFAULT_POPPY_AGENTS`; types `AgentVerdict`, `AgentStatus`, `AgentCategory`, `WebBotAuthConfig`, `AgentVerifierOptions`, `SignedAgentDirectory`, `PoppyAgentSource`.
 
 ### `protect(metadata, options?): Promise<Decision>`
 

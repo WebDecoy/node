@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `detectBot()` and the `webBotAuth()` rule verify Personal Agent Protocol
+  (Poppy) sessions alongside Web Bot Auth. A verified session reports
+  `protocol: 'poppy'` (or `'both'`) and `delegated: true`; a forged session from
+  a trusted agent is `impersonation`. Trusted agents come from the new
+  `poppyAgents` option, defaulting to `DEFAULT_POPPY_AGENTS` (Meta's Muse).
+- The Vercel clearance gate honours verified Poppy agents.
+
+### Changed
+
+- `DEFAULT_SIGNED_AGENT_DIRECTORIES` now lists the same 12 signers WebDecoy's
+  edge validators trust (adds Meta Muse, Meta WebIndexer, ExaSearchBot, ExaUser,
+  DuckAssistBot, Parallel ShapBot and Shap-User, YouBot and Manus), so a request
+  verified at the edge also verifies in the SDK.
+
 ## [0.38.0] - 2026-12-06
 
 ### Added
