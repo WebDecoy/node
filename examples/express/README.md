@@ -5,7 +5,7 @@ Send an ordinary request and a controlled decoy request. The middleware starts i
 From this directory, install the packages and run the local server:
 
 ```sh
-npm install --prefix . --no-save express@4.22.3 @webdecoy/express@0.36.1 @webdecoy/node@0.36.1
+npm install --prefix . --no-save express@4.22.3 @webdecoy/express@0.39.0 @webdecoy/node@0.39.0
 node server.mjs
 ```
 
