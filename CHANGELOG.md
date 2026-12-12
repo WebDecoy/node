@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.39.1] - 2026-12-12
+
+### Changed
+
+- The bot registry is regenerated from the current source: 482 agents, up from 469. New entries include Leikibot (DoubleVerify), Peer39, Intelligence X, FreeSerpAIBot, AIWebIndex, GEOTrus and DomainMetaDataBot. The bundled clearance gate is regenerated.
+
 ## [0.39.0] - 2026-12-08
 
 ### Added
