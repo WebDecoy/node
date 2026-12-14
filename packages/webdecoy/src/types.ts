@@ -15,6 +15,17 @@ export type { ProtectResult, Conclusion, RuleState, RuleOutcome } from './decisi
 export type DecisionMode = 'legacy' | 'unified_v1';
 
 /**
+ * The decision mode used when a config names none. The one answer: the SDK
+ * and every adapter resolve through resolveDecisionMode, never their own
+ * default (invariants.test.ts).
+ */
+export const DEFAULT_DECISION_MODE: DecisionMode = 'unified_v1';
+
+export function resolveDecisionMode(mode?: DecisionMode): DecisionMode {
+  return mode ?? DEFAULT_DECISION_MODE;
+}
+
+/**
  * Configuration options for the Web Decoy SDK
  */
 export interface WebDecoyConfig {
@@ -40,14 +51,15 @@ export interface WebDecoyConfig {
   enableTLSFingerprinting?: boolean;
 
   /**
-   * Cloud decision policy. Legacy is the default. Opt in to unified_v1 to
-   * use the ingest verdict based on the same synchronous score as its row.
+   * Cloud decision policy. unified_v1 is the default: the SDK acts on the
+   * ingest verdict from the same synchronous score as its row. Set 'legacy'
+   * for the older ingest decision and its default 80 confidence threshold.
    */
   decisionMode?: DecisionMode;
 
   /**
    * Minimum cloud confidence (0–100) required to act on a block or challenge.
-   * Defaults to 80 in legacy mode. Unified mode uses ingest's confidence
+   * Defaults to 80 in legacy mode only. Unified mode (the default) uses ingest's confidence
    * gates unless a minimum is explicitly set.
    */
   threatScoreThreshold?: number;

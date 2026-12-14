@@ -13,6 +13,7 @@ import {
   normalizeIp,
   shouldSkipPath,
   ruleBlockResponse,
+  resolveDecisionMode,
 } from '@webdecoy/node';
 import type { TrustedProxies, ProtectResult, SDKDetectionResponse } from '@webdecoy/node';
 
@@ -266,7 +267,7 @@ export function withWebDecoy(
 export interface WithBotProtectionOptions extends WebDecoyMiddlewareOptions {
   /**
    * Minimum confidence (0–100) required to act on a cloud verdict.
-   * Defaults to 80 in legacy mode. Unified mode uses ingest's confidence gates.
+   * Unified mode (the default) uses ingest's confidence gates; legacy mode defaults to 80.
    */
   blockThreshold?: number;
 }
@@ -297,7 +298,7 @@ export function withBotProtection<T extends (...args: any[]) => any>(
   config: WebDecoyConfig & WithBotProtectionOptions
 ): T {
   const sdk = new WebDecoy(config);
-  const threshold = config.blockThreshold ?? (config.decisionMode === 'unified_v1' ? undefined : 80);
+  const threshold = config.blockThreshold ?? (resolveDecisionMode(config.decisionMode) === 'unified_v1' ? undefined : 80);
   // Monitor by default, like withWebDecoy and every other adapter: a wrapper
   // that says nothing about mode must never refuse a request.
   const mode = config.mode ?? 'monitor';

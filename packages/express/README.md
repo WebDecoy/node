@@ -86,10 +86,10 @@ interface WebDecoyMiddlewareOptions {
   // 'monitor' (default) records and serves; 'enforce' blocks.
   mode?: 'monitor' | 'enforce';
 
-  // Opt in to the synchronous unified ingest verdict.
+  // Cloud decision policy (default 'unified_v1': the score the dashboard shows).
   decisionMode?: 'legacy' | 'unified_v1';
 
-  // Minimum confidence to act on the verdict (default: 80 in legacy mode).
+  // Minimum confidence to act on the verdict (default: 80 in legacy mode only).
   threatScoreThreshold?: number;
   // Per-request override of the same threshold
   threshold?: number;

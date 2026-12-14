@@ -67,6 +67,8 @@ function stubWebDecoy(mode: 'monitor' | 'enforce' = 'monitor', detection: Record
           bot_detected: true,
           detection_id: 'det-1',
           rule_enforced: false,
+          decision_mode: 'unified_v1',
+          unified_score: 100,
           ...detection,
         }),
         { status: 200 }
