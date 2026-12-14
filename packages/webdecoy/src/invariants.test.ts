@@ -228,3 +228,20 @@ describe('one answer to "what may a report carry"', () => {
     expect(client).toMatch(/headers: reportableHeaders\(/);
   });
 });
+
+describe('one answer to "which decision mode applies"', () => {
+  // The SDK defaulted to legacy while the Next.js wrapper read decisionMode
+  // itself to pick its threshold. Changing one default without the other makes
+  // the wrapper apply legacy's 80 to unified verdicts.
+  // this.config.decisionMode is already resolved; a raw config read is not.
+  it('no shipped file defaults decisionMode itself', () => {
+    const offenders: string[] = [];
+    for (const file of sourceFiles()) {
+      const src = readFileSync(file, 'utf8');
+      if (/(?<!this\.)config\.decisionMode\s*(\?\?|===|!==)/.test(src)) {
+        offenders.push(relative(PACKAGES, file));
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+});

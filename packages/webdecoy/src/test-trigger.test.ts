@@ -53,6 +53,8 @@ describe('protect() on the test trigger', () => {
           bot_type: 'test_trigger',
           detection_id: 'd-123',
           rule_enforced: false,
+          decision_mode: 'unified_v1',
+          unified_score: 100,
         }),
         { status: 200 },
       );

@@ -39,7 +39,7 @@ beforeEach(() => {
     if (url.includes('/api/v1/clearance/config')) return new Response(JSON.stringify(CONFIG), { status: 200 });
     if (url.includes('/api/v1/sdk/detect')) {
       return new Response(
-        JSON.stringify({ decision: 'block', confidence: 100, threat_level: 'HIGH', bot_detected: true, detection_id: 'det-n' }),
+        JSON.stringify({ decision: 'block', confidence: 100, threat_level: 'HIGH', bot_detected: true, detection_id: 'det-n', decision_mode: 'unified_v1', unified_score: 95 }),
         { status: 200 }
       );
     }

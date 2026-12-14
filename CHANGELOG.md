@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.40.0] - 2026-12-14
+
+### Changed
+
+- `decisionMode` now defaults to `'unified_v1'` in the core SDK and every adapter. Cloud-scored requests get the synchronous unified verdict, the same score the dashboard shows, and ingest's confidence gates replace the client-side default of 80. Set `decisionMode: 'legacy'` to keep the previous behavior. An explicit `threshold`, `threatScoreThreshold` or `blockThreshold` still applies in both modes.
+- `resolveDecisionMode()` and `DEFAULT_DECISION_MODE` are exported, and adapters resolve the mode through them, so the default has one source.
+
 ## [0.39.1] - 2026-12-12
 
 ### Changed

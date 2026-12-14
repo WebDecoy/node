@@ -38,6 +38,7 @@ import {
   HoneyCredentialOptions,
   HoneyCredentialPresentationResult,
   HoneyCredentialReceipt,
+  resolveDecisionMode,
 } from './types';
 import { hmacSha256Hex, randomHex, timingSafeEqualStr } from './webcrypto';
 import { createOffensiveToolchainEvidence } from './offensive-toolchain';
@@ -88,7 +89,7 @@ export class WebDecoy {
       apiKey: config.apiKey,
       apiUrl: config.apiUrl || 'https://in.webdecoy.com',
       enableTLSFingerprinting: config.enableTLSFingerprinting ?? true,
-      decisionMode: config.decisionMode ?? 'legacy',
+      decisionMode: resolveDecisionMode(config.decisionMode),
       threatScoreThreshold: config.threatScoreThreshold,
       timeout: config.timeout ?? 5000,
       debug: config.debug ?? false,

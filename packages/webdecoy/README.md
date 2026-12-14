@@ -274,8 +274,8 @@ const wd = new WebDecoy({
   apiKey: process.env.WEBDECOY_API_KEY, // optional; without it, local rules only
   rules: [tripwire()],                  // optional; default [tripwire()], [] to opt out
   apiUrl: 'https://in.webdecoy.com',    // optional (default shown)
-  decisionMode: 'legacy',               // use 'unified_v1' to opt in
-  threatScoreThreshold: 80,             // optional minimum confidence, default 80 in legacy mode
+  decisionMode: 'unified_v1',           // optional (default shown); 'legacy' for the older decision
+  threatScoreThreshold: 80,             // optional minimum confidence; default 80 in legacy mode only
   timeout: 5000,                        // optional, ms (default 5000)
   enableTLSFingerprinting: true,        // optional (default true)
   tlsRejectUnauthorized: true,          // optional (default true)
@@ -290,7 +290,7 @@ Also accepted: `characteristics` (what identifies the same caller for rate limit
 
 ### Unified cloud decisions
 
-Set `decisionMode: 'unified_v1'` on `WebDecoy`, `createFetchGuard()`, or the Express, Fastify, Hono, and Next.js adapters. Adapter monitor mode exposes the verdict on `webdecoyDecision` while serving the request. `decision.detection.unified_score` is the score at request time. Later enrichment can update the detection in the dashboard.
+Since 0.40.0 this is the default for `WebDecoy`, `createFetchGuard()`, and the Express, Fastify, Hono, and Next.js adapters: the SDK acts on the same score the dashboard shows. Set `decisionMode: 'legacy'` to keep the older ingest decision and its default 80 confidence minimum. Adapter monitor mode exposes the verdict on `webdecoyDecision` while serving the request. `decision.detection.unified_score` is the score at request time. Later enrichment can update the detection in the dashboard.
 
 Ingest applies its own confidence gates. An explicit `threshold`, `threatScoreThreshold`, or Next.js Pages `blockThreshold` can add a minimum confidence. Cloud-eligible requests each get their own unified verdict, including repeats from the same caller. During a cloud outage or an invalid response, the request proceeds with an `ERROR` decision.
 

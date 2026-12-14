@@ -67,12 +67,19 @@ it('uses the opted-in verdict and exposes the synchronous score on the returned 
   expect(wire.request_metadata).not.toHaveProperty('tls_info');
 });
 
-it('omits the negotiation field and keeps the legacy confidence minimum by default', async () => {
+it('negotiates unified_v1 when the config names no decision mode', async () => {
+  const fetch = serve(unified('block'));
+  const result = await new WebDecoy(options).protect(bot);
+  expect(result.conclusion).toBe('DENY');
+  expect(JSON.parse(fetch.mock.calls[0][1]?.body as string).decision_mode).toBe('unified_v1');
+});
+
+it("omits the negotiation field and keeps the legacy confidence minimum with decisionMode: 'legacy'", async () => {
   const { decision_mode, unified_score, ...legacy } = unified('block');
   expect(decision_mode).toBe('unified_v1');
   expect(unified_score).toBe(70);
   const fetch = serve(legacy);
-  const result = await new WebDecoy(options).protect(bot);
+  const result = await new WebDecoy({ ...options, decisionMode: 'legacy' }).protect(bot);
   expect(result.conclusion).toBe('ALLOW');
   expect(JSON.parse(fetch.mock.calls[0][1]?.body as string)).not.toHaveProperty('decision_mode');
 });

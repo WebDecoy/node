@@ -25,6 +25,7 @@
  */
 
 export { WebDecoy } from './sdk';
+export { DEFAULT_DECISION_MODE, resolveDecisionMode } from './types';
 
 export type {
   WebDecoyConfig,
