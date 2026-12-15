@@ -26,6 +26,27 @@ export function resolveDecisionMode(mode?: DecisionMode): DecisionMode {
 }
 
 /**
+ * Whether an adapter refuses requests ('enforce') or only records them
+ * ('monitor'). Every adapter resolves it here, never with its own default
+ * (invariants.test.ts).
+ */
+export type EnforcementMode = 'monitor' | 'enforce';
+
+export const DEFAULT_ENFORCEMENT_MODE: EnforcementMode = 'monitor';
+
+export function resolveEnforcementMode(mode?: EnforcementMode): EnforcementMode {
+  return mode ?? DEFAULT_ENFORCEMENT_MODE;
+}
+
+/** The hourly check-in body. Nothing about visitors or requests. */
+export interface SDKCheckin {
+  source: 'node_sdk';
+  version: string;
+  runtime: string;
+  mode?: 'monitor' | 'block';
+}
+
+/**
  * Configuration options for the Web Decoy SDK
  */
 export interface WebDecoyConfig {
@@ -56,6 +77,21 @@ export interface WebDecoyConfig {
    * for the older ingest decision and its default 80 confidence threshold.
    */
   decisionMode?: DecisionMode;
+
+  /**
+   * The adapter's enforcement mode. Adapters set it from their own `mode`
+   * option; WebDecoy reports it in its hourly check-in so your dashboard can
+   * show whether the site blocks. Unset on a bare WebDecoy, the check-in says
+   * nothing about mode, because the caller decides what to do with a verdict.
+   */
+  mode?: EnforcementMode;
+
+  /**
+   * Send an hourly check-in with the SDK version, runtime and enforcement mode
+   * (with an API key only). Nothing about visitors is sent.
+   * @default true
+   */
+  checkin?: boolean;
 
   /**
    * Minimum cloud confidence (0–100) required to act on a block or challenge.

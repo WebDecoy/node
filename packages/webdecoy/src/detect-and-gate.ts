@@ -30,6 +30,7 @@ import { createFetchGuard } from './fetch-guard';
 import type { FetchGuard, FetchGuardOptions } from './fetch-guard';
 import { shouldSkipPath } from './adapter-core';
 import type { Decision } from './decision';
+import { resolveEnforcementMode } from './types';
 
 /** Request headers that carry the detection verdict to the application. */
 const DECISION_HEADER = 'x-webdecoy-decision';
@@ -89,7 +90,7 @@ export function createDetectAndGate(
     if (guard && guardKey === apiKey) return guard;
     if (failedKey === apiKey) return null;
     try {
-      guard = createFetchGuard({ ...options, apiKey, trustProxy, honeytoken: false, mode: options.mode ?? 'monitor' });
+      guard = createFetchGuard({ ...options, apiKey, trustProxy, honeytoken: false, mode: resolveEnforcementMode(options.mode) });
       guardKey = apiKey;
       return guard;
     } catch (error) {

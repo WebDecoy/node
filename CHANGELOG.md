@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.41.0] - 2026-12-15
+
+### Added
+
+- An hourly check-in, sent with an API key only: the SDK version, the runtime (`node 22.11.0`, or `edge`) and, for the adapters, whether they run in `monitor` or `enforce` mode. Your dashboard can then show that a quiet site is still installed, and whether it blocks. Nothing about visitors or requests is sent. It rides on traffic rather than a timer, so it works on serverless and edge runtimes, and it never delays a request. Set `checkin: false` to turn it off.
+- `SDK_VERSION`, `resolveEnforcementMode()` and `DEFAULT_ENFORCEMENT_MODE` are exported. Every adapter resolves its `mode` through the same function.
+
 ## [0.40.0] - 2026-12-14
 
 ### Changed

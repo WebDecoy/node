@@ -17,6 +17,7 @@ import {
   HoneyCredentialHandle,
   HoneyCredentialOptions,
   HoneyCredentialReceipt,
+  SDKCheckin,
 } from './types';
 import { reportableHeaders } from './report-headers';
 import type { ViolationEvent, IPEnrichmentData } from './rules/types';
@@ -372,6 +373,17 @@ export class WebDecoyClient {
    * server error or a network failure resolves false, so the caller retries
    * the same batch id.
    */
+  /** Send the hourly check-in. Best effort: a failure waits for the next hour. */
+  async checkin(body: SDKCheckin): Promise<void> {
+    try {
+      await this.request('POST', '/api/v1/sdk/checkin', body);
+    } catch (error) {
+      if (this.config.debug) {
+        console.error('[WebDecoy] Check-in failed:', error);
+      }
+    }
+  }
+
   async sendAIReferrals(batch: AIReferralBatch): Promise<boolean> {
     try {
       const response = await this.request('POST', '/api/v1/sdk/ai-referrals', batch);

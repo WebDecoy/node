@@ -160,6 +160,7 @@ describe('Next.js rule violation delivery', () => {
     const waitUntil = jest.fn<void, [Promise<void>]>();
     const middleware = withWebDecoy({
       apiKey: 'sk_test_middleware_delivery',
+      checkin: false,
       apiUrl: 'https://ingest.example',
       countAIReferrals: false,
       mode,

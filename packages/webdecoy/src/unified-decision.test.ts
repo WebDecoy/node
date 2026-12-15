@@ -8,6 +8,7 @@ const options = {
   apiUrl: 'https://ingest.example',
   rules: [],
   countAIReferrals: false,
+  checkin: false,
   logger: { debug() {}, info() {}, warn() {}, error() {} },
 } satisfies WebDecoyConfig;
 

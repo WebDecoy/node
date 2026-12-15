@@ -39,7 +39,9 @@ import {
   HoneyCredentialPresentationResult,
   HoneyCredentialReceipt,
   resolveDecisionMode,
+  EnforcementMode,
 } from './types';
+import { SDK_VERSION } from './version';
 import { hmacSha256Hex, randomHex, timingSafeEqualStr } from './webcrypto';
 import { createOffensiveToolchainEvidence } from './offensive-toolchain';
 import type { OffensiveToolchainEvidenceInput } from './offensive-toolchain';
@@ -47,17 +49,27 @@ import type { OffensiveToolchainEvidenceInput } from './offensive-toolchain';
 type ConfiguredViolationReporter = Pick<ViolationReporter, 'report' | 'flush' | 'destroy'> &
   Partial<Pick<ViolationReporter, 'getDeliveryStats'>>;
 
+const CHECKIN_INTERVAL_MS = 60 * 60 * 1000;
+
+/** "node 22.11.0", or "edge" where there is no Node version to report. */
+function runtimeLabel(): string {
+  const node = (globalThis as { process?: { versions?: { node?: string } } }).process?.versions?.node;
+  return typeof node === 'string' ? `node ${node.replace(/[^0-9A-Za-z.+-]/g, '').slice(0, 32)}` : 'edge';
+}
+
 export class WebDecoy {
   private client: WebDecoyClient | null;
   private config: Omit<
     Required<WebDecoyConfig>,
-    'apiKey' | 'rules' | 'webBotAuth' | 'characteristics' | 'decisionCache' | 'logger' | 'tracer' | 'threatScoreThreshold'
+    'apiKey' | 'rules' | 'webBotAuth' | 'characteristics' | 'decisionCache' | 'logger' | 'tracer' | 'threatScoreThreshold' | 'mode'
   > & {
+    mode?: EnforcementMode;
     apiKey?: string;
     threatScoreThreshold?: number;
   };
   private ruleEngine: RuleEngine | null;
   private referralCounter: AIReferralCounter | null = null;
+  private lastCheckinAt = 0;
   private violationReporter: ConfiguredViolationReporter | null = null;
   private ipEnrichmentClient: IPEnrichmentClient | null = null;
   private _hasFilterRules = false;
@@ -95,6 +107,8 @@ export class WebDecoy {
       debug: config.debug ?? false,
       tlsRejectUnauthorized: config.tlsRejectUnauthorized ?? true,
       countAIReferrals: config.countAIReferrals ?? true,
+      mode: config.mode,
+      checkin: config.checkin ?? true,
     };
 
     this.log = resolveLogger(config.logger, this.config.debug);
@@ -489,6 +503,26 @@ export class WebDecoy {
    * @returns The decision — `conclusion`, every rule's outcome, and the
    *   narrowing helpers. Satisfies `ProtectResult`.
    */
+  /**
+   * At most once an hour, tell WebDecoy this install is alive, which version it
+   * runs and whether it blocks. Driven by traffic rather than a timer, so it
+   * works on serverless and edge runtimes. Fire-and-forget: never delays a
+   * request.
+   */
+  private maybeCheckin(): void {
+    if (!this.client || !this.config.checkin) return;
+    const now = Date.now();
+    if (now - this.lastCheckinAt < CHECKIN_INTERVAL_MS) return;
+    this.lastCheckinAt = now;
+    const mode = this.config.mode;
+    void this.client.checkin({
+      source: 'node_sdk',
+      version: SDK_VERSION,
+      runtime: runtimeLabel(),
+      ...(mode && { mode: mode === 'enforce' ? 'block' : 'monitor' }),
+    });
+  }
+
   async protect(
     metadata: RequestMetadata,
     options: ProtectOptions = {}
@@ -500,6 +534,7 @@ export class WebDecoy {
     // eventually forget on the branch that mattered.
     const edge = readEdgeVerdict(metadata.headers);
     this.referralCounter?.observe(metadata);
+    this.maybeCheckin();
 
     const span = startSpan(this.tracer, 'webdecoy.protect');
     try {

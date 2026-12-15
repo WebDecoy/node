@@ -280,6 +280,7 @@ const wd = new WebDecoy({
   enableTLSFingerprinting: true,        // optional (default true)
   tlsRejectUnauthorized: true,          // optional (default true)
   countAIReferrals: true,               // optional (default true; aggregate counts, only with an apiKey)
+  checkin: true,                        // optional (default true; hourly version, runtime and monitor/enforce mode, only with an apiKey)
   debug: false,                         // optional (default false)
 });
 ```

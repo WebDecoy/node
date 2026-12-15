@@ -60,7 +60,7 @@ describe('protect() on the test trigger', () => {
       );
     }) as any;
 
-    const sdk = new WebDecoy({ apiKey: 'sk_test_key', apiUrl: 'https://ingest.example' });
+    const sdk = new WebDecoy({ apiKey: 'sk_test_key', apiUrl: 'https://ingest.example', checkin: false });
     const result = await sdk.protect(metadata(TEST_TRIGGER_USER_AGENT));
 
     expect(result.allowed).toBe(false);
@@ -91,6 +91,7 @@ describe('protect() on the test trigger', () => {
       apiKey: 'sk_test_key',
       apiUrl: 'https://ingest.example',
       rules: [rateLimit({ max: 1, window: 60 })],
+      checkin: false,
     });
 
     // Both calls must reach ingest — neither may come back as a rule verdict.
@@ -113,7 +114,7 @@ describe('protect() on the test trigger', () => {
       throw new TypeError('fetch failed');
     }) as any;
 
-    const sdk = new WebDecoy({ apiKey: 'sk_test_key', apiUrl: 'https://ingest.example' });
+    const sdk = new WebDecoy({ apiKey: 'sk_test_key', apiUrl: 'https://ingest.example', checkin: false });
     const result = await sdk.protect(metadata(TEST_TRIGGER_USER_AGENT));
     expect(result.allowed).toBe(false);
     expect(result.error).toBeTruthy();

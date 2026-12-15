@@ -16,6 +16,7 @@ import {
   shouldSkipPath,
   ruleBlockResponse,
   deriveAndArm,
+  resolveEnforcementMode,
 } from '@webdecoy/node';
 import type {
   EdgeVerdict,
@@ -208,11 +209,11 @@ async function webdecoyPluginImpl(
   fastify: FastifyInstance,
   options: WebDecoyConfig & WebDecoyPluginOptions
 ): Promise<void> {
-  const sdk = new WebDecoy(options);
+  const mode = resolveEnforcementMode(options.mode);
+  const sdk = new WebDecoy({ ...options, mode });
 
   const getIP = options.getIP || ((req: FastifyRequest) => resolveIP(req, options.trustProxy));
   const onBlocked = options.onBlocked || defaultOnBlocked;
-  const mode = options.mode ?? 'monitor';
   const onError = options.onError || defaultOnError;
   const skipPaths = options.skipPaths;
 

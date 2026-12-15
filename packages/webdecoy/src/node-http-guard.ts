@@ -3,6 +3,7 @@ import { normalizeIp, resolveClientIp, type TrustedProxies } from './client-ip';
 import type { Decision } from './decision';
 import { WebDecoy } from './sdk';
 import type { ProtectOptions, RequestMetadata, WebDecoyConfig } from './types';
+import { resolveEnforcementMode } from './types';
 
 export interface NodeHttpGuardOptions extends WebDecoyConfig, ProtectOptions {
   /** Monitor serves the request even when the SDK reports a denial. */
@@ -35,8 +36,8 @@ export interface NodeHttpGuard {
 
 /** Evaluate native Node HTTP requests with the same rules as the framework adapters. */
 export function createNodeHttpGuard(options: NodeHttpGuardOptions = {}): NodeHttpGuard {
-  const sdk = new WebDecoy(options);
-  const mode = options.mode ?? 'monitor';
+  const mode = resolveEnforcementMode(options.mode);
+  const sdk = new WebDecoy({ ...options, mode });
   const protectOptions: ProtectOptions = {
     threshold: options.threshold,
     skipLocalAnalysis: options.skipLocalAnalysis,

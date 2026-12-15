@@ -101,7 +101,7 @@ describe('protect() during an outage', () => {
   it('fails open without waiting, and logs the outage once, not per request', async () => {
     const errors: string[] = [];
     const logger = { debug() {}, info() {}, warn() {}, error: (m: string) => errors.push(m) };
-    const wd = new WebDecoy({ apiKey: 'sk_test_outage', apiUrl: 'https://ingest.example', logger } as any);
+    const wd = new WebDecoy({ apiKey: 'sk_test_outage', apiUrl: 'https://ingest.example', logger, checkin: false } as any);
     serve(() => new Response('', { status: 503 }));
     const decisions = [];
     for (let i = 0; i < 10; i++) decisions.push(await wd.protect({ ...bot, ip: `203.0.113.${i + 10}` }));

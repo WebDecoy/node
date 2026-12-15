@@ -14,6 +14,7 @@ import {
   shouldSkipPath,
   ruleBlockResponse,
   resolveDecisionMode,
+  resolveEnforcementMode,
 } from '@webdecoy/node';
 import type { TrustedProxies, ProtectResult, SDKDetectionResponse } from '@webdecoy/node';
 
@@ -156,11 +157,11 @@ function defaultOnError(req: NextRequest, error: Error): NextResponse | null {
 export function withWebDecoy(
   config: WebDecoyConfig & WebDecoyMiddlewareOptions
 ): (req: NextRequest, event?: Pick<NextFetchEvent, 'waitUntil'>) => Promise<NextResponse> {
-  const sdk = new WebDecoy(config);
+  const mode = resolveEnforcementMode(config.mode);
+  const sdk = new WebDecoy({ ...config, mode });
 
   const getIP = config.getIP || ((req: NextRequest) => resolveIP(req, config.trustProxy));
   const onBlocked = config.onBlocked || defaultOnBlocked;
-  const mode = config.mode ?? 'monitor';
   const onError = config.onError || defaultOnError;
   const skipPaths = config.skipPaths;
 
@@ -297,11 +298,11 @@ export function withBotProtection<T extends (...args: any[]) => any>(
   handler: T,
   config: WebDecoyConfig & WithBotProtectionOptions
 ): T {
-  const sdk = new WebDecoy(config);
+  const mode = resolveEnforcementMode(config.mode);
+  const sdk = new WebDecoy({ ...config, mode });
   const threshold = config.blockThreshold ?? (resolveDecisionMode(config.decisionMode) === 'unified_v1' ? undefined : 80);
   // Monitor by default, like withWebDecoy and every other adapter: a wrapper
   // that says nothing about mode must never refuse a request.
-  const mode = config.mode ?? 'monitor';
 
   return (async (...args: Parameters<T>) => {
     const [req, res] = args;

@@ -3,7 +3,7 @@
  */
 
 import { Request, Response, NextFunction } from 'express';
-import { WebDecoy, WebDecoyConfig, RequestMetadata, ProtectOptions } from '@webdecoy/node';
+import { WebDecoy, WebDecoyConfig, RequestMetadata, ProtectOptions, resolveEnforcementMode } from '@webdecoy/node';
 import type {
   EdgeVerdict,
   TrustedProxies,
@@ -196,11 +196,11 @@ function defaultOnError(req: Request, res: Response, error: Error): void {
 export function webdecoy(
   config: WebDecoyConfig & WebDecoyMiddlewareOptions
 ): (req: Request, res: Response, next: NextFunction) => Promise<void> {
-  const sdk = new WebDecoy(config);
+  const mode = resolveEnforcementMode(config.mode);
+  const sdk = new WebDecoy({ ...config, mode });
 
   const getIP = config.getIP || ((req: Request) => resolveIP(req, config.trustProxy));
   const onBlocked = config.onBlocked || defaultOnBlocked;
-  const mode = config.mode ?? 'monitor';
 
   // Honeytoken arming lives in the shared core: every adapter derived the same
   // token the same way, and a fourth copy is a fourth place the next change can
