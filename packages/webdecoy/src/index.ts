@@ -25,11 +25,14 @@
  */
 
 export { WebDecoy } from './sdk';
-export { DEFAULT_DECISION_MODE, resolveDecisionMode } from './types';
+export { DEFAULT_DECISION_MODE, resolveDecisionMode, DEFAULT_ENFORCEMENT_MODE, resolveEnforcementMode } from './types';
+export { SDK_VERSION } from './version';
 
 export type {
   WebDecoyConfig,
   DecisionMode,
+  EnforcementMode,
+  SDKCheckin,
   TLSInfo,
   RequestMetadata,
   LocalAnalysis,

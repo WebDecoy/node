@@ -82,7 +82,7 @@ describe('withBotProtection unified cloud decisions', () => {
     const handler = jest.fn((_req, res) => res.status(200).json({ ok: true }));
     const res = pagesRes();
     await withBotProtection(handler, {
-      apiKey: 'sk_test_decision_fixture', decisionMode: 'unified_v1', mode,
+      apiKey: 'sk_test_decision_fixture', decisionMode: 'unified_v1', mode, checkin: false,
       rules: [], countAIReferrals: false,
     })(pagesReq(), res);
     expect(res.statusCode).toBe(status);

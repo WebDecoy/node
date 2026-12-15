@@ -44,6 +44,7 @@ async function appWith(opts: Record<string, unknown> = {}): Promise<FastifyInsta
   const app = Fastify({ logger: false });
   await app.register(webdecoyPlugin, {
     apiKey: 'sk_live_test_secret',
+    checkin: false,
     skipLocalAnalysis: true,
     ...opts,
   });

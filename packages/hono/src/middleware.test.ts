@@ -85,7 +85,7 @@ describe('the Hono middleware', () => {
 });
 
 describe('honeytoken injection through Hono', () => {
-  const withKey = { apiKey: 'sk_live_hono_test', skipLocalAnalysis: true, mode: 'monitor' as const };
+  const withKey = { apiKey: 'sk_live_hono_test', skipLocalAnalysis: true, mode: 'monitor' as const, checkin: false };
   const realFetch = global.fetch;
 
   /**

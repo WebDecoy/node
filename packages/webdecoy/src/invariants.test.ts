@@ -245,3 +245,17 @@ describe('one answer to "which decision mode applies"', () => {
     expect(offenders).toEqual([]);
   });
 });
+
+describe('one answer to "does this adapter block"', () => {
+  // Six adapters each wrote `mode ?? 'monitor'`. The check-in reports the mode,
+  // so every adapter must resolve it once and hand the result to WebDecoy.
+  it('no shipped file defaults the enforcement mode itself', () => {
+    const offenders: string[] = [];
+    for (const file of sourceFiles()) {
+      if (/\bmode\s*\?\?\s*'(monitor|enforce)'/.test(readFileSync(file, 'utf8'))) {
+        offenders.push(relative(PACKAGES, file));
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+});

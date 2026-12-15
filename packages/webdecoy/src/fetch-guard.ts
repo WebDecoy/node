@@ -21,6 +21,7 @@
 
 import { WebDecoy } from './sdk';
 import type { WebDecoyConfig, RequestMetadata, ProtectOptions } from './types';
+import { resolveEnforcementMode } from './types';
 import type { Decision } from './decision';
 import { resolveClientIp, normalizeIp } from './client-ip';
 import type { TrustedProxies } from './client-ip';
@@ -133,8 +134,8 @@ function headerRecord(headers: Headers): Record<string, string> {
  * ```
  */
 export function createFetchGuard(options: FetchGuardOptions = {}): FetchGuard {
-  const sdk = new WebDecoy(options);
-  const mode = options.mode ?? 'monitor';
+  const mode = resolveEnforcementMode(options.mode);
+  const sdk = new WebDecoy({ ...options, mode });
   const onBlocked = options.onBlocked ?? defaultBlocked;
 
   // Derived from the API key so every replica computes the same path without
