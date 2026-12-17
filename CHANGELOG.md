@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.42.0] - 2026-12-16
+
+### Added
+
+- The Vercel clearance gate now receives site-owner approved agent policies and reports the revision it applied. Upgrade `@webdecoy/node` or `@webdecoy/nextjs` and redeploy your site. Pass the runtime's `waitUntil` hook through middleware so the dashboard can confirm delivery.
+- Saved simulations stay inactive until a site owner confirms activation. Monitor-only routes remain in monitor mode. Warm instances refresh policies in the background. On a cold start, the gate waits up to 50 ms for the policy before using ordinary clearance checks for that request.
+
 ## [0.41.0] - 2026-12-15
 
 ### Added
