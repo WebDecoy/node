@@ -224,6 +224,25 @@ export default {
 
 Options: everything in [Configuration](#configuration), plus `mode` (default `'monitor'`), `skipPaths`, `trustProxy` (default `1`), `getIP`, `honeytoken` (default on when an `apiKey` is set; injects a hidden trap link into HTML through `decorate()`) and `onBlocked`.
 
+### Report the account and action behind a request
+
+Pass `applicationContext` to show, beside a stored detection in the dashboard, which account and action your application saw. It needs a property-scoped API key. It never changes the score or the decision.
+
+```ts
+const { response } = await guard.check(request, undefined, {
+  waitUntil: (task) => ctx.waitUntil(task),
+  applicationContext: {
+    requestId: crypto.randomUUID(), // the reference you write to your own log
+    action: 'order.create',
+    outcome: 'attempted', // checked before the handler ran
+    accountRef: session?.accountId, // an opaque id, never an email
+    authenticated: !!session,
+  },
+});
+```
+
+Resolve the session before calling `check`, from your own verified cookie or token and never from a header the visitor controls. References are 1 to 128 letters, digits, dots, underscores, colons or hyphens. A context outside that contract is left out of the report and logged as a warning; the request is still checked. `sdk.protect(metadata, { applicationContext })` takes the same option.
+
 ## Vercel middleware: detection and clearance
 
 One Routing Middleware file for Astro, SvelteKit, Nuxt, Remix or a static site on Vercel. It reports bots to WebDecoy and runs the clearance gate on the paths you protect, both configured from the project's environment.

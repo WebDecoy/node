@@ -356,12 +356,56 @@ export interface LocalAnalysis {
   flags: string[];
 }
 
+export type ApplicationOutcome = 'attempted' | 'started' | 'completed' | 'failed' | 'refused' | 'unknown';
+
+/**
+ * Opt-in context your server reports with a request, so a stored detection
+ * can be matched to your own audit log. Requires a property-scoped API key.
+ *
+ * Take every value from your server's verified session, never from a request
+ * header or form field. Use opaque references you can resolve yourself: no
+ * emails, names, tokens or request bodies.
+ *
+ * References are 1 to 128 ASCII letters, digits, dots, underscores, colons or
+ * hyphens, starting with a letter or digit. A context outside the contract is
+ * left out of the report and logged as a warning; the request is still checked.
+ */
+export interface ApplicationContext {
+  /** Your reference for this request, as it appears in your own logs. */
+  requestId: string;
+  /** What the request does, for example `order.create`. At most 64 characters. */
+  action: string;
+  /**
+   * What happened to the action. Use `attempted` for a check made before the
+   * handler runs. Report `completed` only once it has completed.
+   */
+  outcome: ApplicationOutcome;
+  /** Opaque account reference. Leave out when unknown. */
+  accountRef?: string;
+  /** Opaque tenant or workspace reference. Leave out when unknown. */
+  tenantRef?: string;
+  /** Whether the request carried a verified session. Leaving it out does not mean false. */
+  authenticated?: boolean;
+}
+
+/** {@link ApplicationContext} as the detection service reads it. */
+export interface WireApplicationContext {
+  request_id: string;
+  action: string;
+  outcome: ApplicationOutcome;
+  account_ref?: string;
+  tenant_ref?: string;
+  authenticated?: boolean;
+}
+
 /**
  * Detection request sent to the ingest service
  */
 export interface SDKDetectionRequest {
   request_metadata: RequestMetadata;
   local_analysis: LocalAnalysis;
+  /** Application-reported account and action references. Never scored. */
+  application_context?: WireApplicationContext;
   /** Sent only when a caller explicitly requests unified admission. */
   decision_mode?: 'unified_v1';
   /** Privacy-bounded model-plane tool orchestration; never raw arguments or results. */
@@ -444,6 +488,13 @@ export interface ProtectOptions {
 
   /** Additional metadata to include in the detection */
   metadata?: Record<string, any>;
+
+  /**
+   * What your application knows about this request: which account, which
+   * action. Shown beside the stored detection in the dashboard. It never
+   * changes the score or the decision. See {@link ApplicationContext}.
+   */
+  applicationContext?: ApplicationContext;
 
   /** How the caller handles local violations and keeps a background report alive. */
   violationReporting?: {
