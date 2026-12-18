@@ -3,6 +3,7 @@
  * Main SDK class for bot detection and protection
  */
 
+import { toWireApplicationContext } from './application-context';
 import { WebDecoyClient, WebDecoyUnavailableError } from './client';
 import { analyzeRequest } from './local-analysis';
 import { RuleEngine } from './rules/rule-engine';
@@ -721,10 +722,18 @@ export class WebDecoy {
 
       const unified = this.config.decisionMode === 'unified_v1';
       setAttribute(span, 'webdecoy.cloud.admission', 'cloud');
+      // Context is the application's report about the request. It rides on
+      // the scoring call and is never an input to it. One the service would
+      // refuse is left out, so a bad reference cannot cost the verdict.
+      const applicationContext = options.applicationContext && toWireApplicationContext(options.applicationContext);
+      if (options.applicationContext && !applicationContext) {
+        this.log.warn('Application context left out of the report: it does not meet the contract.');
+      }
       const detection = await this.client.detect({
         request_metadata: metadata,
         local_analysis: localAnalysis,
         ...(unified && { decision_mode: 'unified_v1' }),
+        ...(applicationContext && { application_context: applicationContext }),
       });
 
       // Unified admission already includes confidence gates. An explicitly

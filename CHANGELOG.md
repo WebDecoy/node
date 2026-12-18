@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.43.0] - 2026-12-18
+
+### Added
+
+- `applicationContext` on `guard.check()` and `sdk.protect()`: report the account, action and your own request reference with a request, and see them beside the stored detection in the dashboard. It needs a property-scoped API key and never changes the score or the decision. A context outside the contract is left out and logged as a warning, and the request is still checked.
+
 ## [0.42.1] - 2026-12-17
 
 ### Changed

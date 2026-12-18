@@ -20,7 +20,7 @@
  */
 
 import { WebDecoy } from './sdk';
-import type { WebDecoyConfig, RequestMetadata, ProtectOptions } from './types';
+import type { ApplicationContext, WebDecoyConfig, RequestMetadata, ProtectOptions } from './types';
 import { resolveEnforcementMode } from './types';
 import type { Decision } from './decision';
 import { resolveClientIp, normalizeIp } from './client-ip';
@@ -78,6 +78,12 @@ export interface GuardLifecycle {
    * drop the report.
    */
   waitUntil?: (delivery: Promise<void>) => void;
+  /**
+   * What your application knows about this request: account, action and your
+   * own request reference. Resolve it from your verified session before
+   * calling `check`. Needs a property-scoped API key.
+   */
+  applicationContext?: ApplicationContext;
 }
 
 export interface FetchGuard {
@@ -187,6 +193,7 @@ export function createFetchGuard(options: FetchGuardOptions = {}): FetchGuard {
         skipLocalAnalysis: options.skipLocalAnalysis,
         metadata: options.metadata,
         violationReporting: { mode, waitUntil: lifecycle?.waitUntil },
+        applicationContext: lifecycle?.applicationContext,
       });
 
       // Monitor mode records the verdict and serves the request anyway. The

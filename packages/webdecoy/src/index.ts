@@ -43,6 +43,8 @@ export type {
   FrameworkEvidenceObservation,
   ProtectResult,
   ProtectOptions,
+  ApplicationContext,
+  ApplicationOutcome,
   SSRFCanary,
   SSRFCanaryOptions,
   SSRFInitiationReceipt,
