@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.47.0] - 2026-12-19
+
+### Added
+
+- Browser-check outcomes in Requests. With a site-scoped key, `guard.report(decision, 'challenged', status)` is counted even when the request was not recorded as a detection, and the first response served to a visitor who recently passed a browser check is reported with its HTTP status. Ordinary served visits still send nothing, and reporting pauses on its own when the service cannot accept it.
+
 ## [0.46.0] - 2026-12-19
 
 ### Added
