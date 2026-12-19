@@ -18,6 +18,7 @@ import {
   HoneyCredentialOptions,
   HoneyCredentialReceipt,
   SDKCheckin,
+  SDKResponseReport,
 } from './types';
 import { reportableHeaders } from './report-headers';
 import type { ViolationEvent, IPEnrichmentData } from './rules/types';
@@ -380,6 +381,17 @@ export class WebDecoyClient {
     } catch (error) {
       if (this.config.debug) {
         console.error('[WebDecoy] Check-in failed:', error);
+      }
+    }
+  }
+
+  /** Say what the application answered. Best effort: a failure is dropped. */
+  async reportResponse(report: SDKResponseReport): Promise<void> {
+    try {
+      await this.request('POST', '/api/v1/sdk/response', report);
+    } catch (error) {
+      if (this.config.debug) {
+        console.error('[WebDecoy] Response report failed:', error);
       }
     }
   }

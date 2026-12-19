@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.44.0] - 2026-12-18
+
+### Added
+
+- `guard.report()` and `sdk.reportResponse()`: say what your application answered a checked request (`'blocked'`, `'challenged'` or `'served'`, with the HTTP status), and the dashboard shows it beside the detection. The fetch guard reports its own refusals in `enforce` mode. Nothing is sent for a request that was not recorded as a detection, and a report never throws or delays the response.
+
 ## [0.43.0] - 2026-12-18
 
 ### Added
