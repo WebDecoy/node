@@ -1,3 +1,4 @@
+import type { BrowserCheckReport } from './browser-check-report';
 /**
  * Web Decoy API Client
  * Handles communication with the ingest service.
@@ -394,6 +395,34 @@ export class WebDecoyClient {
         console.error('[WebDecoy] Response report failed:', error);
       }
     }
+  }
+
+  // Observability uses its own delivery path. An unavailable reporting
+  // endpoint must never put the detector's circuit breaker into backoff.
+  // Resolves to the HTTP status the service answered, or 0 when it gave none.
+  async reportBrowserCheck(report: BrowserCheckReport): Promise<number> {
+    let status = 0;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), this.config.timeout);
+      try {
+        // 'manual', not 'error': some edge runtimes reject 'error' outright,
+        // and a redirect read as a non-2xx answer is refused just the same.
+        const res = await fetch(this.baseUrl + '/api/v1/sdk/browser-check-outcome', {
+          method: 'POST', headers: this.headers, body: JSON.stringify(report),
+          signal: controller.signal, redirect: 'manual',
+        });
+        status = res.status;
+        if (status < 500) return status;
+      } catch (error) {
+        // Delivery is best effort. Retries reuse the same event identity.
+        status = 0;
+        if (this.config.debug) console.warn('[WebDecoy] browser-check report failed:', error);
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+    return status;
   }
 
   async sendAIReferrals(batch: AIReferralBatch): Promise<boolean> {

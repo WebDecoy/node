@@ -3,6 +3,7 @@
  * Main SDK class for bot detection and protection
  */
 
+import { BrowserCheckReporter } from './browser-check-report';
 import { toWireApplicationContext } from './application-context';
 import { WebDecoyClient, WebDecoyUnavailableError } from './client';
 import { analyzeRequest } from './local-analysis';
@@ -61,6 +62,7 @@ function runtimeLabel(): string {
 
 export class WebDecoy {
   private client: WebDecoyClient | null;
+  private readonly browserChecks = new BrowserCheckReporter();
   private config: Omit<
     Required<WebDecoyConfig>,
     'apiKey' | 'rules' | 'webBotAuth' | 'characteristics' | 'decisionCache' | 'logger' | 'tracer' | 'threatScoreThreshold' | 'mode'
@@ -453,24 +455,32 @@ export class WebDecoy {
    * response exists and your code may overrule it, so only you know. The
    * dashboard shows it beside the detection.
    *
-   * Nothing is sent for a request that was not recorded as a detection, so
-   * ordinary visitors cost no second request. It never throws and never
-   * delays the response: pass `waitUntil` on runtimes that stop after
-   * responding.
+   * Site-scoped integrations also count explicit challenges and the first
+   * served response carrying a recently issued browser-check clearance.
+   * Ordinary served visits produce no extra report. Pass waitUntil on
+   * runtimes that stop after responding.
    */
   reportResponse(
     decision: Decision,
     response: ApplicationResponse,
     options: { status?: number; waitUntil?: (delivery: Promise<void>) => void } = {},
   ): void {
-    if (!this.client || decision.detection.stored !== true) return;
+    if (!this.client) return;
     if (response !== 'blocked' && response !== 'challenged' && response !== 'served') return;
-    const status = options.status;
-    const delivery = this.client.reportResponse({
-      detection_id: decision.detection.detection_id,
-      response,
-      ...(typeof status === 'number' && Number.isInteger(status) && status >= 100 && status <= 599 && { status }),
-    });
+    const supplied = options.status;
+    const status = typeof supplied === 'number' && Number.isInteger(supplied) && supplied >= 100 && supplied <= 599 ? supplied : undefined;
+    const reports: Promise<void>[] = [];
+    if (response === 'challenged') {
+      reports.push(this.browserChecks.challenge(this.client, decision, status));
+    } else if (response === 'served' && status !== undefined) {
+      const served = this.browserChecks.served(this.client, decision, status);
+      if (served) reports.push(served);
+    }
+    if (decision.detection.stored) {
+      reports.push(this.client.reportResponse({ detection_id: decision.detection.detection_id, response, status }));
+    }
+    if (!reports.length) return;
+    const delivery = Promise.allSettled(reports).then(() => {});
     if (options.waitUntil) {
       try {
         options.waitUntil(delivery);
@@ -575,6 +585,8 @@ export class WebDecoy {
     try {
       setAttribute(span, 'webdecoy.cloud.decision_mode', this.config.decisionMode);
       const decision = (await this.decide(metadata, options, span)).withEdge(edge);
+
+      if (this.client) this.browserChecks.observe(decision, metadata.headers);
 
       // Attributes chosen so a trace answers the questions an operator actually
       // asks: what did we decide, which rule decided it, and did this request
