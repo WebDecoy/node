@@ -84,6 +84,9 @@ All local, all keyless unless noted. First DENY or THROTTLE wins.
   impersonation of known agents.
 - `attackSignatures({ inspect?, exclude? })` — a small curated set of injection
   payloads. Not a WAF, and should not be described as one.
+- `exploitPaths({ groups?, exclude?, dryRun? })` — secret-file and exploit-path
+  probes (`.env` variants, `.git`, credential JSON, `/actuator`, `/@fs/`). Path
+  only. Put `tripwire()` before it.
 - `filter({ expression })` — expression language over IP reputation and geo.
   **Requires an API key** for enrichment.
 - `honeytoken()` / `siteHoneytoken()` — the hidden decoy link a tripwire guards.

@@ -13,6 +13,13 @@ export {
   attackSignatures,
   ATTACK_SIGNATURE_IDS,
 } from './attack-signatures';
+export {
+  ExploitPathRule,
+  exploitPaths,
+  inspectExploitPath,
+  EXPLOIT_PATH_GROUPS,
+  EXPLOIT_PATH_PATTERN_IDS,
+} from './exploit-paths';
 export { WebBotAuthRule, webBotAuth } from './web-bot-auth-rule';
 export { honeytoken } from './honeytoken';
 export { InMemoryRateLimiter } from './rate-limiter';
@@ -34,6 +41,7 @@ export type {
 export type { WebBotAuthConfig } from './web-bot-auth-rule';
 export type { BotPolicyOptions, RobotsTxtOptions } from './bot-policy';
 export type { AttackSignatureConfig } from './attack-signatures';
+export type { ExploitPathConfig, ExploitPathHit } from './exploit-paths';
 export type { HoneytokenOptions, Honeytoken } from './honeytoken';
 export type {
   RateLimitStore,

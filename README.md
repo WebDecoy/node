@@ -256,6 +256,7 @@ const wd = new WebDecoy({
 - **`webBotAuth({ onImpersonation?, onClaimed?, allowCategories? })`** — verify AI-agent signatures (Web Bot Auth / RFC 9421, and Personal Agent Protocol sessions) locally; deny impersonators of known agents. No key.
 - **`filter({ expression, action? })`** — an expression language over IP reputation/geo (e.g. `ip.tor`, `ip.country in ["CN", "RU"]`). Requires an API key for enrichment.
 - **`attackSignatures({ inspect?, exclude?, action? })`** — deny requests carrying unambiguous injection payloads. No key. See [attack signatures](#attack-signatures).
+- **`exploitPaths({ groups?, exclude?, action?, dryRun? })`** — deny requests for secret files, dumps and debug endpoints (`.env` in every variant, `.git`, cloud credential files, `docker-compose.yml`, `/actuator`, Vite's `/@fs/`). No key. See [exploit paths](#exploit-paths).
 
 ## Verify AI agents (Web Bot Auth and Personal Agent Protocol)
 
@@ -537,6 +538,27 @@ passed as a query parameter both legitimately contain things that look like
 attacks. Turn them on with `dryRun: true` first. The `Cookie` header is never
 inspected at all — session tokens are opaque, and one that trips a signature logs
 a user out for a reason nobody can explain.
+
+## Exploit paths
+
+`tripwire()` matches a short list of exact bait paths. `exploitPaths()` covers the
+probes that come in a hundred disguises: `/.env.production`, `/api/.env`,
+`/%2eenv`, `/.git/HEAD`, `/credentials.json`, `/docker-compose.yml`,
+`/@fs/etc/passwd`, `/actuator/env`.
+
+```typescript
+const sdk = new WebDecoy({
+  // tripwire() first, so a bait path it names is reported as a tripwire.
+  rules: [tripwire(), exploitPaths({ dryRun: true }), attackSignatures()],
+});
+```
+
+Groups are `secret_files`, `backups_and_logs` and `exploit_paths`; `exclude`
+takes pattern ids (`EXPLOIT_PATH_PATTERN_IDS`), for example `['sql_dump']` if
+your app really serves `.sql` files. Only the path is inspected, decoded at most
+twice. Root-only names stay root-only, runtime config such as `/env.json` is never
+matched, and Vite's `/@fs/` and `/@id/` are skipped when `NODE_ENV` is
+`development`, where they are the dev server's own requests.
 
 ## Rate limits across more than one process
 
