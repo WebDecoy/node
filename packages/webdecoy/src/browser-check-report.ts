@@ -6,12 +6,18 @@ export type BrowserCheckReport =
   | { outcome: 'challenged'; event_id: string; conclusion: Decision['conclusion']; status?: number }
   | { outcome: 'served'; token_digest: string; conclusion: Decision['conclusion']; status: number };
 
+const REFUSED_PAUSE_MS = 15 * 60_000;
+const UNAVAILABLE_PAUSE_MS = 30_000;
+
 // Parse only to avoid reporting ordinary requests. Ingest matches the digest of
 // the entire token against the exact token it minted before counting a response.
 export class BrowserCheckReporter {
   private readonly challenges = new WeakMap<Decision, string>();
   private readonly clearances = new WeakMap<Decision, string>();
   private readonly delivered = new Map<string, number>();
+  // No report is sent before this time. Set when the service cannot take
+  // them, so a key it refuses or an outage costs one request, not one a visit.
+  private pausedUntil = 0;
 
   observe(decision: Decision, headers?: Record<string, string>): void {
     const cookie = headers?.cookie ?? (headers && Object.entries(headers).find(([name]) => name.toLowerCase() === 'cookie')?.[1]);
@@ -33,17 +39,18 @@ export class BrowserCheckReporter {
   }
 
   async challenge(client: WebDecoyClient, decision: Decision, status: number | undefined): Promise<void> {
+    if (Date.now() < this.pausedUntil) return;
     let id = this.challenges.get(decision);
     if (!id) {
       id = crypto.randomUUID();
       this.challenges.set(decision, id);
     }
-    await client.reportBrowserCheck({ outcome: 'challenged', event_id: id, conclusion: decision.conclusion, status });
+    this.answered(await client.reportBrowserCheck({ outcome: 'challenged', event_id: id, conclusion: decision.conclusion, status }));
   }
 
   served(client: WebDecoyClient, decision: Decision, status: number): Promise<void> | undefined {
     const token = this.clearances.get(decision);
-    if (!token) return;
+    if (!token || Date.now() < this.pausedUntil) return;
     return this.reportServed(client, token, decision.conclusion, status);
   }
 
@@ -51,10 +58,24 @@ export class BrowserCheckReporter {
     const digest = await sha256Hex(token);
     const now = Date.now();
     if ((this.delivered.get(digest) ?? 0) > now) return;
-    if (await client.reportBrowserCheck({ outcome: 'served', token_digest: digest, conclusion, status })) {
-      // Only a traffic optimization. Ingest's atomic update deduplicates across replicas.
+    // Any answer below 500 is final for this token: sending it again would get
+    // the same one. Only a traffic optimization, since ingest's atomic update
+    // deduplicates across replicas.
+    if (this.answered(await client.reportBrowserCheck({ outcome: 'served', token_digest: digest, conclusion, status }))) {
       if (this.delivered.size >= 512) this.delivered.delete(this.delivered.keys().next().value!);
       this.delivered.set(digest, now + 900_000);
     }
+  }
+
+  // Returns whether the service gave a final answer for this one report.
+  private answered(status: number): boolean {
+    if (status === 401 || status === 403 || status === 404) {
+      // The key is not site-scoped, or the service has no such endpoint yet.
+      this.pausedUntil = Date.now() + REFUSED_PAUSE_MS;
+    } else if (status === 0 || status === 429 || status >= 500) {
+      this.pausedUntil = Date.now() + UNAVAILABLE_PAUSE_MS;
+      return false;
+    }
+    return true;
   }
 }

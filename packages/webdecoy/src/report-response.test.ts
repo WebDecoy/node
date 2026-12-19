@@ -111,6 +111,25 @@ describe('reporting what the application answered', () => {
     expect(reports.map(r=>r.body)).toEqual([{outcome:'served',token_digest:await sha256Hex(token),conclusion:'ALLOW',status:401}]);
   });
 
+  it.each([[403, 1], [404, 1], [503, 2]])('stops reporting browser checks once the service answers %i', async (answer, sent) => {
+    let calls = 0;
+    globalThis.fetch = jest.fn(async (input: unknown) => {
+      if (String(input).endsWith('/api/v1/sdk/detect')) {
+        return new Response(JSON.stringify(verdict('allow', false)), { status: 200, headers: { 'content-type': 'application/json' } });
+      }
+      calls++;
+      return new Response(null, { status: answer });
+    }) as unknown as typeof fetch;
+    const guard = guardFor('enforce');
+    for (let i = 0; i < 3; i++) {
+      const { decision } = await guard.check(request());
+      const held: Promise<void>[] = [];
+      guard.report(decision, 'challenged', 403, { waitUntil: (p) => held.push(p) });
+      await Promise.all(held);
+    }
+    expect(calls).toBe(sent);
+  });
+
   it('sends nothing for a request that was not recorded', async () => {
     const reports = service(verdict('allow', false));
     const guard = guardFor('enforce');
