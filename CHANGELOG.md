@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.45.0] - 2026-12-18
+
 ### Added
 
 - `exploitPaths()`: refuses requests for secret files, dumps and debug endpoints, such as `.env` in every variant, `.git`, cloud credential JSON, `docker-compose.yml`, `/actuator` and Vite's `/@fs/`. Path only, decoded at most twice, with `groups`, `exclude`, `action` and `dryRun`. Its patterns match the WordPress plugin's firewall and both are tested against the same vectors.
