@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.46.0] - 2026-12-19
+
+### Added
+
+- The Express, Fastify, Next.js and Hono adapters report what was answered for each recorded detection, with no code change: `blocked` when the adapter refused the request, `served` with the response status when it reached your application. Next.js middleware answers before the page does, so a request it passes on is reported as served without a status.
+
 ## [0.45.0] - 2026-12-18
 
 ### Added

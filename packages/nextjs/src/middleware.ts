@@ -200,6 +200,17 @@ export function withWebDecoy(
         violationReporting: { mode, waitUntil: event?.waitUntil?.bind(event) },
       });
 
+      // Middleware answers before the page does, so a request passed on is
+      // reported as served without a status; a refusal carries its own.
+      const answered = (response: NextResponse): NextResponse => {
+        const passedOn = response.headers.get('x-middleware-next') === '1';
+        sdk.reportResponse(result, passedOn ? 'served' : 'blocked', {
+          status: passedOn ? undefined : response.status,
+          waitUntil: event?.waitUntil?.bind(event),
+        });
+        return response;
+      };
+
       // Monitor mode: record the verdict, change nothing. Checked before the
       // rule branches so a THROTTLE is an observation too. The annotation still
       // rides on the REQUEST, so the application can act on it itself.
@@ -213,17 +224,17 @@ export function withWebDecoy(
           monitorHeaders.set('x-webdecoy-detection-id', result.detection.detection_id || '');
         }
         monitorHeaders.set('x-webdecoy-would-block', String(!result.allowed));
-        return NextResponse.next({ request: { headers: monitorHeaders } });
+        return answered(NextResponse.next({ request: { headers: monitorHeaders } }));
       }
 
       // A rule refusal answers with the shape every adapter uses; only the
       // building of the NextResponse is this adapter's business.
       const block = ruleBlockResponse(result);
       if (block) {
-        return NextResponse.json(block.body, {
+        return answered(NextResponse.json(block.body, {
           status: block.status,
           headers: block.headers,
-        });
+        }));
       }
 
       // Handle the result
@@ -251,9 +262,9 @@ export function withWebDecoy(
           requestHeaders.set('x-webdecoy-decision', result.detection.decision || '');
           requestHeaders.set('x-webdecoy-detection-id', result.detection.detection_id || '');
         }
-        return NextResponse.next({ request: { headers: requestHeaders } });
+        return answered(NextResponse.next({ request: { headers: requestHeaders } }));
       } else {
-        return onBlocked(req, result.detection, result);
+        return answered(onBlocked(req, result.detection, result));
       }
     } catch (error) {
       const errorResponse = onError(req, error as Error);
@@ -336,7 +347,13 @@ export function withBotProtection<T extends (...args: any[]) => any>(
         violationReporting: { mode },
       });
 
+      let refused = false;
+      res.once?.('finish', () => {
+        sdk.reportResponse(result, refused ? 'blocked' : 'served', { status: res.statusCode });
+      });
+
       if (!result.allowed && mode === 'enforce') {
+        refused = true;
         // Same shared refusal shape as the middleware and every other adapter.
         // This wrapper was the fourth copy of it.
         const block = ruleBlockResponse(result);

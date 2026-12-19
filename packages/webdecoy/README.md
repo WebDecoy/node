@@ -249,7 +249,7 @@ Resolve the session before calling `check`, from your own verified cookie or tok
 
 WebDecoy gives its verdict before your response exists, and your code may overrule it. The dashboard can only show what happened to a request if your application says so.
 
-In `enforce` mode the fetch guard reports its own refusals. When your code decides the answer, report it:
+The Express, Fastify, Next.js and Hono adapters report this for you. With the fetch guard, its own refusals in `enforce` mode are reported, and your code reports the rest:
 
 ```ts
 const { decision, response } = await guard.check(request, undefined, { waitUntil });
