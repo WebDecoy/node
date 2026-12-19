@@ -190,6 +190,7 @@ const wd = new WebDecoy({
 | `honeytoken()` | Returns `{ path, linkHtml }`: a hidden decoy link and the path to arm with `tripwire({ paths: [path] })`. | No |
 | `rateLimit({ max, window, algorithm?, keyBy?, store?, action?, dryRun? })` | Fixed or sliding window, keyed by IP by default. In-memory unless you pass a shared `store` (for example `upstashRateLimitStore()`). | No |
 | `attackSignatures({ inspect?, exclude?, action?, dryRun? })` | Denies requests carrying unambiguous injection payloads. | No |
+| `loginLockout({ paths?, methods?, maxFailures?, store?, network?, action?, dryRun? })` | Escalating login lockouts with network aggregation. Report failures with `recordFailure(decision.key)`. | No |
 | `exploitPaths({ groups?, exclude?, action?, dryRun? })` | Denies requests for secret files, dumps and debug endpoints: `.env` variants, `.git`, cloud credential files, `/actuator`, Vite's `/@fs/`. | No |
 | `webBotAuth()` | Verifies Web Bot Auth (RFC 9421) agent signatures and Personal Agent Protocol sessions, and denies impersonators of known agents. | No |
 | `botPolicy({ deny, allow })` | One crawler policy that produces both your `robots.txt` and the rule that enforces it. | No |

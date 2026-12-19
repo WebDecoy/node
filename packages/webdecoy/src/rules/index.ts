@@ -20,6 +20,7 @@ export {
   EXPLOIT_PATH_GROUPS,
   EXPLOIT_PATH_PATTERN_IDS,
 } from './exploit-paths';
+export { LoginLockoutRule, loginLockout, MemoryLockoutStore } from './login-lockout';
 export { WebBotAuthRule, webBotAuth } from './web-bot-auth-rule';
 export { honeytoken } from './honeytoken';
 export { InMemoryRateLimiter } from './rate-limiter';
@@ -42,6 +43,7 @@ export type { WebBotAuthConfig } from './web-bot-auth-rule';
 export type { BotPolicyOptions, RobotsTxtOptions } from './bot-policy';
 export type { AttackSignatureConfig } from './attack-signatures';
 export type { ExploitPathConfig, ExploitPathHit } from './exploit-paths';
+export type { LoginLockoutConfig, LockoutState, LockoutStore } from './login-lockout';
 export type { HoneytokenOptions, Honeytoken } from './honeytoken';
 export type {
   RateLimitStore,

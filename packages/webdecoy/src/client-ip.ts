@@ -218,6 +218,23 @@ export function ipInCidr(ip: string, cidr: string): boolean {
   return true;
 }
 
+/**
+ * The network an address belongs to for aggregation: `/24` for IPv4, `/64` for
+ * IPv6, with IPv4-mapped IPv6 counted as IPv4. Null for anything that is not an
+ * address.
+ */
+export function networkOf(raw: string | undefined | null): string | null {
+  const ip = normalizeIp(raw);
+  if (!ip) return null;
+  const v4 = ipv4ToBytes(ip);
+  if (v4) return `${v4[0]}.${v4[1]}.${v4[2]}.0/24`;
+  const v6 = ipv6ToBytes(ip);
+  if (!v6) return null;
+  const groups: string[] = [];
+  for (let i = 0; i < 8; i += 2) groups.push(((v6[i] << 8) | v6[i + 1]).toString(16));
+  return `${groups.join(':')}::/64`;
+}
+
 function readHeader(headers: HeaderSource, name: string): string | undefined {
   if (typeof (headers as { get?: unknown }).get === 'function') {
     return (headers as { get(n: string): string | null }).get(name) ?? undefined;
