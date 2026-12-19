@@ -79,7 +79,8 @@ export function webdecoy(options: WebDecoyHonoOptions = {}): MiddlewareHandler {
     // there is no portable accessor across Hono's runtimes — so the guard's
     // trusted-hops default over X-Forwarded-For is what resolves the client,
     // and `trustProxy: 'cloudflare'` is the stronger choice behind Cloudflare.
-    const { decision, response } = await guard.check(c.req.raw, undefined, { waitUntil: executionWaitUntil(c) });
+    const waitUntil = executionWaitUntil(c);
+    const { decision, response } = await guard.check(c.req.raw, undefined, { waitUntil });
     c.set(WEBDECOY_CONTEXT_KEY, decision);
     // The same value under the name the Node adapters use, so documentation and
     // application code do not have to branch on which framework they are in.
@@ -90,6 +91,8 @@ export function webdecoy(options: WebDecoyHonoOptions = {}): MiddlewareHandler {
     }
 
     await next();
+    // The guard reported its own refusal; this is the application's answer.
+    guard.report(decision, 'served', c.res?.status, { waitUntil });
 
     // Honeytoken injection. Hono has already built the response, so this reads
     // and rewrites it — full HTML documents only, and never one whose body the

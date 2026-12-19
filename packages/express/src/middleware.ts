@@ -311,6 +311,17 @@ export function webdecoy(
         };
       }
 
+      // Say what was answered once the response is out: served when the
+      // request was passed on to the application, blocked otherwise.
+      let passedOn = false;
+      const proceed = ((err?: unknown) => {
+        passedOn = true;
+        next(err as Parameters<NextFunction>[0]);
+      }) as NextFunction;
+      res.once('finish', () => {
+        sdk.reportResponse(result, passedOn ? 'served' : 'blocked', { status: res.statusCode });
+      });
+
       // Monitor mode: the verdict is recorded and reported, and the request is
       // served exactly as it would have been.
       //
@@ -328,7 +339,7 @@ export function webdecoy(
         req.webdecoyDecision = result;
         (req as any).webdecoyEdge = result.edge;
         (req as any).webdecoyWouldBlock = !result.allowed;
-        return next();
+        return proceed();
       }
 
       // A rule refusal answers with the shape every adapter uses; only the
@@ -356,10 +367,10 @@ export function webdecoy(
         // `present: false` tells it the edge was never in front of this request —
         // which is no information, not a clean bill of health.
         (req as any).webdecoyEdge = result.edge;
-        return next();
+        return proceed();
       } else {
         // Block the request
-        return onBlocked(req, res, result.detection, next, result);
+        return onBlocked(req, res, result.detection, proceed, result);
       }
     } catch (error) {
       onError(req, res, error as Error);
