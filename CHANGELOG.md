@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `exploitPaths()`: refuses requests for secret files, dumps and debug endpoints, such as `.env` in every variant, `.git`, cloud credential JSON, `docker-compose.yml`, `/actuator` and Vite's `/@fs/`. Path only, decoded at most twice, with `groups`, `exclude`, `action` and `dryRun`. Its patterns match the WordPress plugin's firewall and both are tested against the same vectors.
+- `loginLockout()`: escalating login lockouts (10 minutes, then an hour, then a day) with /24 and /64 network aggregation that needs at least three failing addresses. Report failed and successful logins with `recordFailure(decision.key)` and `recordSuccess(decision.key)`; refused attempts get a 429 with `Retry-After`. In memory by default, or any shared `store` with `get`, `set` and `delete`.
+- `networkOf(ip)`: the /24 or /64 an address belongs to.
+- `attackSignatures()` catches cloud metadata addresses (169.254.169.254, metadata.google.internal, 100.100.100.200) in the path or query, the usual server-side request forgery probe.
+
 ## [0.44.0] - 2026-12-18
 
 ### Added

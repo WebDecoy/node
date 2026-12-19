@@ -89,7 +89,7 @@ export {
 // adapters are not the only place that needs the answer: an application that
 // builds its own RequestMetadata, or rate-limits something of its own, has to
 // derive the address the same way or the two disagree about who the caller is.
-export { resolveClientIp, normalizeIp, ipInCidr } from './client-ip';
+export { resolveClientIp, normalizeIp, ipInCidr, networkOf } from './client-ip';
 export type { TrustedProxies, ResolveClientIpOptions, HeaderSource } from './client-ip';
 
 // The edge validator's verdict, as the origin sees it. Exported as a
@@ -171,6 +171,14 @@ export {
   attackSignatures,
   AttackSignatureRule,
   ATTACK_SIGNATURE_IDS,
+  exploitPaths,
+  ExploitPathRule,
+  inspectExploitPath,
+  EXPLOIT_PATH_GROUPS,
+  EXPLOIT_PATH_PATTERN_IDS,
+  loginLockout,
+  LoginLockoutRule,
+  MemoryLockoutStore,
   webBotAuth,
   honeytoken,
   RuleEngine,
@@ -201,6 +209,11 @@ export type {
   BotPolicyOptions,
   RobotsTxtOptions,
   AttackSignatureConfig,
+  ExploitPathConfig,
+  ExploitPathHit,
+  LoginLockoutConfig,
+  LockoutState,
+  LockoutStore,
   WebBotAuthConfig,
   HoneytokenOptions,
   Honeytoken,
