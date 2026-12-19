@@ -264,7 +264,7 @@ guard.report(decision, 'served', served.status, { waitUntil });
 return served;
 ```
 
-The answer is `'blocked'`, `'challenged'` or `'served'`. Nothing is sent for a request that was not recorded as a detection, so ordinary visitors cost no second request. A report never throws and never delays the response. `sdk.reportResponse(decision, answer, { status, waitUntil })` does the same without the guard.
+The answer is `'blocked'`, `'challenged'` or `'served'`. With a site-scoped key, an explicit challenge appears in Requests even when the detection was not stored. The clearance service records a graded browser-check grant. When your application reports serving a request with that recent clearance, Requests shows the first reported HTTP status and the SDK verdict. Ordinary served visits generate no extra event. A report never throws and never delays the response. `sdk.reportResponse(decision, answer, { status, waitUntil })` does the same without the guard.
 
 ## Vercel middleware: detection and clearance
 

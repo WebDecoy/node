@@ -1,3 +1,4 @@
+import { base64urlEncode, sha256Hex } from './webcrypto';
 import { createFetchGuard } from './fetch-guard';
 
 const verdict = (decision: 'allow' | 'block', stored: boolean) => ({
@@ -20,7 +21,7 @@ function service(body: object) {
     if (url.endsWith('/api/v1/sdk/detect')) {
       return new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
     }
-    if (url.endsWith('/api/v1/sdk/response')) reports.push({ url, body: JSON.parse(init?.body ?? 'null') });
+    if (url.endsWith('/api/v1/sdk/response') || url.endsWith('/api/v1/sdk/browser-check-outcome')) reports.push({ url, body: JSON.parse(init?.body ?? 'null') });
     return new Response('{}', { status: 202, headers: { 'content-type': 'application/json' } });
   });
   globalThis.fetch = fetchMock as unknown as typeof fetch;
@@ -77,9 +78,37 @@ describe('reporting what the application answered', () => {
     expect(response).toBeUndefined();
     guard.report(decision, 'challenged', 403, { waitUntil: (p) => held.push(p) });
     await Promise.all(held);
-    expect(reports.map((r) => r.body)).toEqual([
-      { detection_id: '5b1f3c1e-8a0e-4d53-9d0b-2f6a1c9e7d11', response: 'challenged', status: 403 },
-    ]);
+    expect(reports).toHaveLength(2);
+    expect(reports.map((r) => r.body)).toContainEqual({ detection_id: '5b1f3c1e-8a0e-4d53-9d0b-2f6a1c9e7d11', response: 'challenged', status: 403 });
+    expect(reports.map((r) => r.body)).toContainEqual({ outcome: 'challenged', event_id: expect.any(String), conclusion: 'ALLOW', status: 403 });
+  });
+
+  it('reports an explicit challenge on an unstored verdict and counts retries with one id', async () => {
+    const reports = service(verdict('allow', false));
+    const guard = guardFor('enforce');
+    const { decision } = await guard.check(request());
+    const held: Promise<void>[] = [];
+    for (let i=0;i<2;i++) guard.report(decision,'challenged',403,{waitUntil:p=>held.push(p)});
+    await Promise.all(held);
+    expect(reports).toHaveLength(2);
+    expect(reports[0].body).toEqual({event_id:expect.any(String),outcome:'challenged',conclusion:'ALLOW',status:403});
+    expect(reports[1]).toEqual(reports[0]);
+  });
+
+  it('reports the first served status with a recent browser-check token and keeps the token off the outcome report', async () => {
+    const reports = service(verdict('allow', false));
+    const guard = guardFor('enforce');
+    const now=Math.floor(Date.now()/1000);
+    const token=base64urlEncode(JSON.stringify({iat:now,exp:now+300,browser_check:{grant_id:'grant',report_id:'report'}}))+'.fixture';
+    for(const cookie of [token,token,'malformed',base64urlEncode(JSON.stringify({iat:now,exp:now+300}))+'.fixture']){
+      const req=request();
+      req.headers.set('cookie','session=private; wd_clearance='+cookie);
+      const {decision}=await guard.check(req);
+      const held:Promise<void>[]=[];
+      guard.report(decision,'served',401,{waitUntil:p=>held.push(p)});
+      await Promise.all(held);
+    }
+    expect(reports.map(r=>r.body)).toEqual([{outcome:'served',token_digest:await sha256Hex(token),conclusion:'ALLOW',status:401}]);
   });
 
   it('sends nothing for a request that was not recorded', async () => {
