@@ -44,6 +44,7 @@ export type {
   ProtectResult,
   ProtectOptions,
   ApplicationContext,
+  ApplicationResponse,
   ApplicationOutcome,
   SSRFCanary,
   SSRFCanaryOptions,

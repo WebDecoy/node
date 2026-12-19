@@ -243,6 +243,27 @@ const { response } = await guard.check(request, undefined, {
 
 Resolve the session before calling `check`, from your own verified cookie or token and never from a header the visitor controls. References are 1 to 128 letters, digits, dots, underscores, colons or hyphens. A context outside that contract is left out of the report and logged as a warning; the request is still checked. `sdk.protect(metadata, { applicationContext })` takes the same option.
 
+## Report what your application answered
+
+WebDecoy gives its verdict before your response exists, and your code may overrule it. The dashboard can only show what happened to a request if your application says so.
+
+In `enforce` mode the fetch guard reports its own refusals. When your code decides the answer, report it:
+
+```ts
+const { decision, response } = await guard.check(request, undefined, { waitUntil });
+if (response) return response; // the guard refused and reported it
+
+if (needsBrowserCheck(request)) {
+  guard.report(decision, 'challenged', 403, { waitUntil });
+  return challengePage();
+}
+const served = await handle(request);
+guard.report(decision, 'served', served.status, { waitUntil });
+return served;
+```
+
+The answer is `'blocked'`, `'challenged'` or `'served'`. Nothing is sent for a request that was not recorded as a detection, so ordinary visitors cost no second request. A report never throws and never delays the response. `sdk.reportResponse(decision, answer, { status, waitUntil })` does the same without the guard.
+
 ## Vercel middleware: detection and clearance
 
 One Routing Middleware file for Astro, SvelteKit, Nuxt, Remix or a static site on Vercel. It reports bots to WebDecoy and runs the clearance gate on the paths you protect, both configured from the project's environment.

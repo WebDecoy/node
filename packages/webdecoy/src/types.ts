@@ -474,6 +474,22 @@ export interface SDKDetectionResponse {
 
   /** True if a response rule was enforced */
   rule_enforced: boolean;
+
+  /** True when this request was recorded as a detection in the dashboard. */
+  stored?: boolean;
+}
+
+/**
+ * What your application answered a checked request: refused it, sent a
+ * challenge, or served it.
+ */
+export type ApplicationResponse = 'blocked' | 'challenged' | 'served';
+
+/** The report sent by `reportResponse()`. */
+export interface SDKResponseReport {
+  detection_id: string;
+  response: ApplicationResponse;
+  status?: number;
 }
 
 /**

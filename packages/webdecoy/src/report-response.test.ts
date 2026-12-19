@@ -1,0 +1,119 @@
+import { createFetchGuard } from './fetch-guard';
+
+const verdict = (decision: 'allow' | 'block', stored: boolean) => ({
+  decision,
+  decision_mode: 'unified_v1',
+  unified_score: decision === 'block' ? 90 : 5,
+  confidence: 90,
+  threat_level: decision === 'block' ? 'HIGH' : 'MINIMAL',
+  bot_detected: decision === 'block',
+  detection_id: '5b1f3c1e-8a0e-4d53-9d0b-2f6a1c9e7d11',
+  rule_enforced: false,
+  ...(stored && { stored: true }),
+});
+
+/** Answers the detect call with `body` and records every other call. */
+function service(body: object) {
+  const reports: { url: string; body: unknown }[] = [];
+  const fetchMock = jest.fn(async (input: unknown, init?: { body?: string }) => {
+    const url = String(input);
+    if (url.endsWith('/api/v1/sdk/detect')) {
+      return new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
+    }
+    if (url.endsWith('/api/v1/sdk/response')) reports.push({ url, body: JSON.parse(init?.body ?? 'null') });
+    return new Response('{}', { status: 202, headers: { 'content-type': 'application/json' } });
+  });
+  globalThis.fetch = fetchMock as unknown as typeof fetch;
+  return reports;
+}
+
+const request = () =>
+  new Request('https://shop.example/api/orders', { headers: { 'user-agent': 'python-requests/2.32', 'x-forwarded-for': '203.0.113.9' } });
+
+const guardFor = (mode: 'monitor' | 'enforce') =>
+  createFetchGuard({
+    apiKey: 'sk_test_response_fixture',
+    apiUrl: 'https://ingest.example',
+    mode,
+    rules: [],
+    countAIReferrals: false,
+    checkin: false,
+    honeytoken: false,
+    skipLocalAnalysis: true,
+    logger: { debug() {}, info() {}, warn() {}, error() {} },
+  });
+
+const realFetch = globalThis.fetch;
+afterEach(() => {
+  globalThis.fetch = realFetch;
+});
+
+describe('reporting what the application answered', () => {
+  it('reports the guard’s own refusal, with its status, through waitUntil', async () => {
+    const reports = service(verdict('block', true));
+    const held: Promise<void>[] = [];
+    const { response } = await guardFor('enforce').check(request(), undefined, { waitUntil: (p) => held.push(p) });
+    expect(response?.status).toBe(403);
+    expect(held).toHaveLength(1);
+    await Promise.all(held);
+    expect(reports.map((r) => r.body)).toEqual([
+      { detection_id: '5b1f3c1e-8a0e-4d53-9d0b-2f6a1c9e7d11', response: 'blocked', status: 403 },
+    ]);
+  });
+
+  it('reports nothing by itself when it does not refuse', async () => {
+    const reports = service(verdict('block', true));
+    const { response } = await guardFor('monitor').check(request());
+    expect(response).toBeUndefined();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(reports).toEqual([]);
+  });
+
+  it('lets the application report its own answer to an allowed request', async () => {
+    const reports = service(verdict('allow', true));
+    const guard = guardFor('enforce');
+    const held: Promise<void>[] = [];
+    const { decision, response } = await guard.check(request());
+    expect(response).toBeUndefined();
+    guard.report(decision, 'challenged', 403, { waitUntil: (p) => held.push(p) });
+    await Promise.all(held);
+    expect(reports.map((r) => r.body)).toEqual([
+      { detection_id: '5b1f3c1e-8a0e-4d53-9d0b-2f6a1c9e7d11', response: 'challenged', status: 403 },
+    ]);
+  });
+
+  it('sends nothing for a request that was not recorded', async () => {
+    const reports = service(verdict('allow', false));
+    const guard = guardFor('enforce');
+    const { decision } = await guard.check(request());
+    guard.report(decision, 'served', 200);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(reports).toEqual([]);
+  });
+
+  it('leaves out a status that is not an HTTP status and ignores an unknown answer', async () => {
+    const reports = service(verdict('allow', true));
+    const guard = guardFor('enforce');
+    const { decision } = await guard.check(request());
+    const held: Promise<void>[] = [];
+    guard.report(decision, 'served', 9000, { waitUntil: (p) => held.push(p) });
+    guard.report(decision, 'poisoned' as never, 200, { waitUntil: (p) => held.push(p) });
+    await Promise.all(held);
+    expect(reports.map((r) => r.body)).toEqual([
+      { detection_id: '5b1f3c1e-8a0e-4d53-9d0b-2f6a1c9e7d11', response: 'served' },
+    ]);
+  });
+
+  it('never lets a failed report or a throwing lifecycle hook reach the caller', async () => {
+    service(verdict('block', true));
+    const guard = guardFor('enforce');
+    const { decision } = await guard.check(request(), undefined, {
+      waitUntil: () => {
+        throw new Error('context gone');
+      },
+    });
+    globalThis.fetch = jest.fn(async () => Promise.reject(new Error('offline'))) as unknown as typeof fetch;
+    expect(() => guard.report(decision, 'blocked', 403)).not.toThrow();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+});

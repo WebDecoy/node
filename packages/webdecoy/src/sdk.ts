@@ -30,6 +30,7 @@ import {
   WebDecoyConfig,
   RequestMetadata,
   ProtectOptions,
+  ApplicationResponse,
   SDKDetectionResponse,
   SSRFCanary,
   SSRFCanaryOptions,
@@ -444,6 +445,39 @@ export class WebDecoy {
 
   private honeyCredentialFingerprint(tokenId: string, bearer: string): Promise<string> {
     return hmacSha256Hex(this.config.apiKey!, `webdecoy/honey-credential/v1\u0000${tokenId}\u0000${bearer}`);
+  }
+
+  /**
+   * Say what your application answered a request `protect()` checked: it
+   * refused it, challenged it, or served it. The verdict is given before the
+   * response exists and your code may overrule it, so only you know. The
+   * dashboard shows it beside the detection.
+   *
+   * Nothing is sent for a request that was not recorded as a detection, so
+   * ordinary visitors cost no second request. It never throws and never
+   * delays the response: pass `waitUntil` on runtimes that stop after
+   * responding.
+   */
+  reportResponse(
+    decision: Decision,
+    response: ApplicationResponse,
+    options: { status?: number; waitUntil?: (delivery: Promise<void>) => void } = {},
+  ): void {
+    if (!this.client || decision.detection.stored !== true) return;
+    if (response !== 'blocked' && response !== 'challenged' && response !== 'served') return;
+    const status = options.status;
+    const delivery = this.client.reportResponse({
+      detection_id: decision.detection.detection_id,
+      response,
+      ...(typeof status === 'number' && Number.isInteger(status) && status >= 100 && status <= 599 && { status }),
+    });
+    if (options.waitUntil) {
+      try {
+        options.waitUntil(delivery);
+      } catch {
+        // A lifecycle hook failure must not alter the response.
+      }
+    }
   }
 
   /**

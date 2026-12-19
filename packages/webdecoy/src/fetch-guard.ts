@@ -20,7 +20,7 @@
  */
 
 import { WebDecoy } from './sdk';
-import type { ApplicationContext, WebDecoyConfig, RequestMetadata, ProtectOptions } from './types';
+import type { ApplicationContext, ApplicationResponse, WebDecoyConfig, RequestMetadata, ProtectOptions } from './types';
 import { resolveEnforcementMode } from './types';
 import type { Decision } from './decision';
 import { resolveClientIp, normalizeIp } from './client-ip';
@@ -89,6 +89,13 @@ export interface GuardLifecycle {
 export interface FetchGuard {
   /** Evaluate one request. */
   check(request: Request, peer?: string, lifecycle?: GuardLifecycle): Promise<GuardOutcome>;
+  /**
+   * Say what your application answered a checked request, when it was not the
+   * guard's own refusal: `'served'`, `'challenged'` or `'blocked'`, with the
+   * HTTP status. The guard reports its own refusals itself. See
+   * `WebDecoy.reportResponse`.
+   */
+  report(decision: Decision, response: ApplicationResponse, status?: number, lifecycle?: GuardLifecycle): void;
   /**
    * Rewrite an HTML response to carry the honeytoken link. Returns the response
    * unchanged when there is no token yet, or the body is not injectable HTML.
@@ -200,7 +207,14 @@ export function createFetchGuard(options: FetchGuardOptions = {}): FetchGuard {
       // decision is still returned, so an application can log or meter it.
       if (decision.allowed || mode !== 'enforce') return { decision };
 
-      return { decision, response: await onBlocked(request, decision) };
+      // The guard's own refusal is the one response it knows for certain.
+      const response = await onBlocked(request, decision);
+      sdk.reportResponse(decision, 'blocked', { status: response.status, waitUntil: lifecycle?.waitUntil });
+      return { decision, response };
+    },
+
+    report(decision: Decision, response: ApplicationResponse, status?: number, lifecycle?: GuardLifecycle): void {
+      sdk.reportResponse(decision, response, { status, waitUntil: lifecycle?.waitUntil });
     },
 
     async decorate(response: Response): Promise<Response> {
