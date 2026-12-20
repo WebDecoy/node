@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.47.1] - 2026-12-20
+
+### Changed
+
+- The bot registry names 7 more agents (502 in total): QueritBot and Querit-SearchBot (Querit), KyprosaBot, ForestEngine, ChattinglyBot, BizDirectoryBot and SoftwareCompanyGraphBot.
+
 ## [0.47.0] - 2026-12-19
 
 ### Added
