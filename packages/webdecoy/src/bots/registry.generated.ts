@@ -11,7 +11,7 @@
  * agents share User-Agent substrings, so sorting this array changes how real
  * traffic is classified.
  *
- * 495 agents across 15 categories.
+ * 502 agents across 15 categories.
  */
 
 /**
@@ -121,6 +121,8 @@ export const BOT_REGISTRY: readonly BotAgent[] = [
   { id: "icc-crawler", name: "ICC-Crawler", category: "training_crawler", organization: "NICT", baseScore: 70, respectsRobots: true, uaPatterns: ["icc-crawler"] },
   { id: "mirendilbot", name: "MirendilBot", category: "training_crawler", organization: "Mirendil Research", baseScore: 60, respectsRobots: true, uaPatterns: ["mirendilbot"] },
   { id: "freeserpaibot", name: "FreeSerpAIBot", category: "ai_search_crawler", organization: "FreeSerp", baseScore: 55, respectsRobots: false, uaPatterns: ["freeserpaibot"] },
+  { id: "queritbot", name: "QueritBot", category: "ai_search_crawler", organization: "Querit", baseScore: 55, respectsRobots: false, uaPatterns: ["queritbot"] },
+  { id: "querit-searchbot", name: "Querit-SearchBot", category: "ai_search_crawler", organization: "Querit", baseScore: 55, respectsRobots: false, uaPatterns: ["querit-searchbot"] },
   { id: "aiwebindex", name: "AIWebIndex", category: "ai_search_crawler", organization: "Lyrenth", baseScore: 50, respectsRobots: false, uaPatterns: ["aiwebindex/"] },
   { id: "dulenobot", name: "dulenobot", category: "ai_search_crawler", organization: "duleno", baseScore: 55, respectsRobots: false, uaPatterns: ["dulenobot"] },
   { id: "secureaibot", name: "SecureAIBot", category: "ai_search_crawler", organization: "Secure AI", baseScore: 55, respectsRobots: false, uaPatterns: ["secureaibot"] },
@@ -204,6 +206,7 @@ export const BOT_REGISTRY: readonly BotAgent[] = [
   { id: "deepseek-harness", name: "deepseek-harness", category: "ai_agent", organization: "Unknown", baseScore: 75, respectsRobots: false, uaPatterns: ["deepseek-harness"] },
   { id: "agentdrivesagent", name: "AgentDrivesAgent", category: "ai_agent", organization: "AgentDrives", baseScore: 70, respectsRobots: false, uaPatterns: ["agentdrivesagent/"] },
   { id: "toweyabot", name: "ToweyaBot", category: "search_crawler", organization: "Toweya", baseScore: 40, respectsRobots: false, uaPatterns: ["toweyabot"] },
+  { id: "kyprosabot", name: "KyprosaBot", category: "search_crawler", organization: "Kyprosa", baseScore: 40, respectsRobots: true, uaPatterns: ["kyprosabot"] },
   { id: "newshuntbot", name: "NewsHuntBot", category: "search_crawler", organization: "NewsHunt", baseScore: 40, respectsRobots: true, uaPatterns: ["newshuntbot"] },
   { id: "bertinabot", name: "BertinaBot", category: "search_crawler", organization: "Bertina", baseScore: 40, respectsRobots: true, uaPatterns: ["bertinabot"] },
   { id: "aprycobot", name: "AprycoBot", category: "search_crawler", organization: "Apryco", baseScore: 40, respectsRobots: true, uaPatterns: ["aprycobot"] },
@@ -301,6 +304,7 @@ export const BOT_REGISTRY: readonly BotAgent[] = [
   { id: "merchantsecurityscanner", name: "MerchantSecurityScanner", category: "security_scanner", organization: "Stripe", baseScore: 40, respectsRobots: false, uaPatterns: ["merchantsecurityscanner"] },
   { id: "tldwpbot", name: "TLDWPBot", category: "security_scanner", organization: "TLDWP", baseScore: 60, respectsRobots: false, uaPatterns: ["tldwpbot"] },
   { id: "tldwptechbot", name: "TLDWPTechBot", category: "security_scanner", organization: "TLDWP", baseScore: 50, respectsRobots: true, uaPatterns: ["tldwptechbot"] },
+  { id: "forestengine", name: "ForestEngine", category: "security_scanner", organization: "Forest", baseScore: 65, respectsRobots: false, uaPatterns: ["forestengine/"] },
   { id: "bitsightbot", name: "BitSightBot", category: "security_scanner", organization: "BitSight", baseScore: 70, respectsRobots: false, uaPatterns: ["bitsightbot"] },
   { id: "leakix", name: "LeakIX", category: "security_scanner", organization: "LeakIX", baseScore: 75, respectsRobots: false, uaPatterns: ["l9scan"] },
   { id: "modatscanner", name: "ModatScanner", category: "security_scanner", organization: "Modat", baseScore: 75, respectsRobots: false, uaPatterns: ["modatscanner"] },
@@ -500,6 +504,9 @@ export const BOT_REGISTRY: readonly BotAgent[] = [
   { id: "seethestackbot", name: "SeeTheStackBot", category: "commercial_scraper", organization: "SeeTheStack", baseScore: 45, respectsRobots: true, uaPatterns: ["seethestackbot"] },
   { id: "agentnativebot", name: "AgentNativeBot", category: "commercial_scraper", organization: "AgentNativeCo", baseScore: 45, respectsRobots: true, uaPatterns: ["agentnativebot"] },
   { id: "grapescalebot", name: "GrapescaleBot", category: "commercial_scraper", organization: "Vent Neuf", baseScore: 45, respectsRobots: true, uaPatterns: ["grapescalebot"] },
+  { id: "chattinglybot", name: "ChattinglyBot", category: "commercial_scraper", organization: "Chattingly", baseScore: 45, respectsRobots: true, uaPatterns: ["chattinglybot"] },
+  { id: "bizdirectorybot", name: "BizDirectoryBot", category: "commercial_scraper", organization: "TheGuestBooking", baseScore: 45, respectsRobots: true, uaPatterns: ["bizdirectorybot"] },
+  { id: "softwarecompanygraphbot", name: "SoftwareCompanyGraphBot", category: "commercial_scraper", organization: "Pendnt", baseScore: 45, respectsRobots: false, uaPatterns: ["softwarecompanygraphbot"] },
   { id: "kaupr", name: "Kaupr", category: "commercial_scraper", organization: "Kaupr", baseScore: 50, respectsRobots: false, uaPatterns: ["kaupr/"] },
   { id: "stratadb-bot", name: "StrataDB-Bot", category: "commercial_scraper", organization: "StrataDB", baseScore: 45, respectsRobots: true, uaPatterns: ["stratadb-bot"] },
   { id: "quantcastbot", name: "Quantcastbot", category: "commercial_scraper", organization: "Quantcast", baseScore: 45, respectsRobots: false, uaPatterns: ["quantcastbot"] },
