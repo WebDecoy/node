@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.48.0] - 2026-12-21
+
 ### Added
 
 - `decisionPolicy: 'strict'`, for a whole middleware or one `protect()` call. It challenges automation that has not proven who it is, such as curl or a crawler that failed no check but passed none. Use it on login, signup and checkout. The default, `'standard'`, allows programs that did nothing wrong. Verified agents pass in both.
