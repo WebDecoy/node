@@ -25,19 +25,19 @@
     "test:signed-agent": "npm ci --prefix playgrounds/signed-agent --ignore-scripts --no-audit --no-fund && npm test --prefix playgrounds/signed-agent"
   },
   "devDependencies": {
-    "@changesets/cli": "^3.1.0",
+    "@changesets/cli": "^3.2.0",
     "@edge-runtime/vm": "^5.0.0",
     "@eslint/js": "^9.39.5",
     "@types/node": "^20.11.0",
     "esbuild": "^0.28.2",
-    "eslint": "^10.16.0",
+    "eslint": "^10.17.0",
     "globals": "^17.15.0",
     "light-my-request": "~6.6.0",
-    "prettier": "^3.10.2",
+    "prettier": "^3.10.3",
     "tsup": "^8.0.1",
-    "turbo": "^2.11.14",
+    "turbo": "^2.11.17",
     "typescript": "^5.3.3",
-    "typescript-eslint": "^8.75.0"
+    "typescript-eslint": "^8.76.0"
   },
   "packageManager": "npm@10.9.2",
   "engines": {
