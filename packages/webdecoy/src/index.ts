@@ -31,6 +31,7 @@ export { SDK_VERSION } from './version';
 export type {
   WebDecoyConfig,
   DecisionMode,
+  DecisionPolicy,
   EnforcementMode,
   SDKCheckin,
   TLSInfo,

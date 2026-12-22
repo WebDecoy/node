@@ -21,6 +21,8 @@ export type DecisionMode = 'legacy' | 'unified_v1';
  */
 export const DEFAULT_DECISION_MODE: DecisionMode = 'unified_v1';
 
+export type DecisionPolicy = 'standard' | 'strict';
+
 export function resolveDecisionMode(mode?: DecisionMode): DecisionMode {
   return mode ?? DEFAULT_DECISION_MODE;
 }
@@ -77,6 +79,16 @@ export interface WebDecoyConfig {
    * for the older ingest decision and its default 80 confidence threshold.
    */
   decisionMode?: DecisionMode;
+
+  /**
+   * How to treat automation that has not proven who it is. 'standard' allows a
+   * program that did nothing wrong, such as curl. 'strict' challenges it, and
+   * suits routes no script has business on: login, signup, checkout. Webhooks
+   * and uptime checks would be challenged too, so do not set it on a whole
+   * site or an API. Verified agents pass in both. Ignored in legacy mode.
+   * @default 'standard'
+   */
+  decisionPolicy?: DecisionPolicy;
 
   /**
    * The adapter's enforcement mode. Adapters set it from their own `mode`
@@ -408,6 +420,8 @@ export interface SDKDetectionRequest {
   application_context?: WireApplicationContext;
   /** Sent only when a caller explicitly requests unified admission. */
   decision_mode?: 'unified_v1';
+  /** Sent only for 'strict'; the service reads an absent policy as 'standard'. */
+  decision_policy?: 'strict';
   /** Privacy-bounded model-plane tool orchestration; never raw arguments or results. */
   offensive_toolchain?: OffensiveToolchainObservation;
   /** Reviewed framework identity evidence produced by an SDK helper. */
@@ -450,6 +464,12 @@ export interface FrameworkEvidenceObservation {
 export interface SDKDetectionResponse {
   /** Present for a verdict produced by the unified policy. */
   decision_mode?: 'unified_v1';
+
+  /** The one rule that decided, such as 'forged_identity' or 'no_finding'. */
+  decision_rule?: string;
+
+  /** The policy the rule was read in. */
+  decision_policy?: DecisionPolicy;
 
   /** Synchronous ingest score (0–100), before asynchronous enrichment. */
   unified_score?: number;
@@ -498,6 +518,9 @@ export interface SDKResponseReport {
 export interface ProtectOptions {
   /** Minimum cloud confidence required to act on this request */
   threshold?: number;
+
+  /** Overrides the configured decisionPolicy for this request. */
+  decisionPolicy?: DecisionPolicy;
 
   /** Skip local analysis and only use server-side detection */
   skipLocalAnalysis?: boolean;
