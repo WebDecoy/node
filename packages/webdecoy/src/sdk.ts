@@ -256,6 +256,7 @@ export class WebDecoy {
       headers: metadata.headers,
       query: metadata.query,
       body: metadata.body,
+      clientTLS: metadata.client_tls,
       timestamp: metadata.timestamp || Date.now(),
       // Parsed synchronously and unconditionally: it is two header reads,
       // it needs no network, and a rule that has to check whether the edge

@@ -10,6 +10,7 @@ import {
   RequestMetadata,
   ProtectOptions,
   resolveClientIp,
+  readClientTLS,
   normalizeIp,
   shouldSkipPath,
   ruleBlockResponse,
@@ -184,6 +185,7 @@ export function withWebDecoy(
         method: req.method,
         path: pathname,
         ip: getIP(req),
+        client_tls: readClientTLS({ headers: req.headers, trustProxy: config.trustProxy, request: req }),
         user_agent: req.headers.get('user-agent') || undefined,
         headers,
         // The query is where injection payloads live, and it is not part of
@@ -332,6 +334,7 @@ export function withBotProtection<T extends (...args: any[]) => any>(
         method: req.method || 'GET',
         path: req.url || '/',
         ip,
+        client_tls: readClientTLS({ headers: req.headers, trustProxy: config.trustProxy }),
         user_agent: req.headers['user-agent'],
         headers: req.headers as Record<string, string>,
         // The query is where injection payloads live, and it is not part of

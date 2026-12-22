@@ -83,7 +83,7 @@ app.use('*', webdecoy({
 |---|---|---|
 | `mode` | `'monitor'` | `'monitor'` records and serves every request; `'enforce'` blocks. |
 | `skipPaths` | none | Paths to skip, as strings or regular expressions. |
-| `trustProxy` | `1` | How much of `X-Forwarded-For` to believe: a hop count, `'cloudflare'`, `'railway'`, or your proxies' CIDRs. |
+| `trustProxy` | `1` | How much of `X-Forwarded-For` to believe: a hop count, `'cloudflare'`, `'railway'`, `'vercel'`, or your proxies' CIDRs. |
 | `getIP` | derived from `trustProxy` | `(request: Request) => string`. Overrides `trustProxy`. |
 | `honeytoken` | on when `apiKey` is set | Inject a hidden trap link into full HTML responses and arm the tripwire it points at. |
 | `onBlocked` | `403`, or `429` for a throttle | `(c, decision) => Response`. Enforce mode only; replaces the default response for every block. |

@@ -84,6 +84,7 @@ export class RuleEngine {
           reason: result.reason,
           clearance: result.rule === 'tripwire' ? extractClearance(context.headers) : undefined,
           cs: result.rule === 'tripwire' ? clientHeaderSignals(context.headers) : undefined,
+          client_tls: result.rule === 'tripwire' ? context.clientTLS : undefined,
           metadata: result.metadata,
           dryRun,
           timestamp: new Date(context.timestamp).toISOString(),

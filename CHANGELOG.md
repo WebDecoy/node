@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Reports carry the client's TLS fingerprint on Cloudflare Workers (`request.cf`) and on Vercel (`x-vercel-ja4-digest`), so a client that changes network stays one actor in the dashboard. It only groups requests and never decides a block. The Vercel header is read only when `trustProxy` is `'vercel'`, and not when another CDN sits in front.
+- `trustProxy: 'vercel'` for an app on Vercel with nothing else in front. It finds the client address as `1` does. The `@webdecoy/node/vercel` and `@webdecoy/nextjs/vercel` middleware use it by default.
+
 ## [0.50.0] - 2026-12-21
 
 ### Added

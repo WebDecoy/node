@@ -4,6 +4,7 @@
  */
 
 import type { Rule } from './rules/types';
+import type { ClientTLS } from './client-tls';
 import type { AgentVerifierOptions } from './agent/types';
 import type { Characteristic } from './characteristics';
 import type { DecisionCacheOptions } from './decision-cache';
@@ -341,6 +342,9 @@ export interface RequestMetadata {
   /** TLS connection information */
   tls_info?: TLSInfo;
 
+  /** The client's TLS fingerprint, set by the adapters. See `readClientTLS`. */
+  client_tls?: ClientTLS;
+
   /** Request timestamp (Unix milliseconds) */
   timestamp: number;
 }
@@ -415,6 +419,8 @@ export interface WireApplicationContext {
  */
 export interface SDKDetectionRequest {
   request_metadata: RequestMetadata;
+  /** Moved here from the metadata when the report is sent. */
+  client_tls?: ClientTLS;
   local_analysis: LocalAnalysis;
   /** Application-reported account and action references. Never scored. */
   application_context?: WireApplicationContext;
