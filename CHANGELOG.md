@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.49.0] - 2026-12-21
+
+### Added
+
+- `detection.verdict`: is the request automated, who is it, and what did it do. Branch on those instead of a score. It is absent when a local rule or an outage settled the request. Every existing field stays as it was.
+
 ## [0.48.0] - 2026-12-21
 
 ### Added

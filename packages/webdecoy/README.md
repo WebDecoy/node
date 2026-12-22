@@ -343,6 +343,18 @@ app.use(['/login', '/signup', '/checkout'], webdecoy({ apiKey, mode: 'enforce', 
 
 Do not set it on a whole site or an API: webhooks and uptime checks would be challenged too.
 
+`decision.detection.verdict` has the three answers behind the decision, so your code can branch on them instead of a score:
+
+```typescript
+const { verdict } = decision.detection;
+
+if (verdict?.behaviour.severity === 'hostile') alertSecurity(decision.id);
+if (verdict?.identity.value === 'verified') serveCrawlerVersion(verdict.identity.agent);
+if (verdict?.automation.value === 'automated') skipAnalytics();
+```
+
+`verdict` is absent when a local rule or an outage settled the request. An `automation` of `unknown` means nothing proves automation, not that the visitor is a person.
+
 An explicit `threshold`, `threatScoreThreshold`, or Next.js Pages `blockThreshold` can add a minimum confidence. Cloud-eligible requests each get their own unified verdict, including repeats from the same caller. During a cloud outage or an invalid response, the request proceeds with an `ERROR` decision.
 
 Local rules decide first. The cloud gate forwards requests with a local bot signal, TLS material, or an explicit `skipLocalAnalysis` bypass. A datacenter IP or a missing Sec-CH-UA alone stays local. With `tracer` configured, count `webdecoy.cloud.admission` by `webdecoy.cloud.decision_mode`. The `local_gate` outcome includes two booleans for the datacenter and missing Sec-CH-UA observations. `cloud` records requests handed to the client and `backoff` records calls skipped during an outage. These attributes contain only bounded outcomes and booleans.
