@@ -87,7 +87,7 @@ The plugin accepts every core SDK option (`apiKey`, `rules`, `apiUrl`, `threatSc
 |---|---|---|
 | `mode` | `'monitor'` | `'monitor'` records and serves every request; `'enforce'` blocks. |
 | `skipPaths` | none | Paths to skip, as strings or regular expressions. |
-| `trustProxy` | unset: uses `request.ip` | How much of `X-Forwarded-For` to believe: a hop count, `'cloudflare'`, `'railway'`, or your proxies' CIDRs. |
+| `trustProxy` | unset: uses `request.ip` | How much of `X-Forwarded-For` to believe: a hop count, `'cloudflare'`, `'railway'`, `'vercel'`, or your proxies' CIDRs. |
 | `getIP` | derived from `trustProxy` | `(request) => string`. Overrides `trustProxy`. |
 | `honeytoken` | on when `apiKey` is set | Inject a hidden trap link into HTML replies and arm the tripwire it points at. |
 | `onBlocked` | `403` JSON | `(request, reply, detection, decision) => void`. Enforce mode, server-score blocks. |

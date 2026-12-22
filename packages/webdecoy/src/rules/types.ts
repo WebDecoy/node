@@ -3,6 +3,7 @@
  * Core interfaces for the WebDecoy rules engine
  */
 
+import type { ClientTLS } from '../client-tls';
 import type { AgentVerdict } from '../agent/types';
 import type { EdgeVerdict } from '../edge';
 import type { BotVerdict, BotCategory } from '../bots';
@@ -26,6 +27,8 @@ export interface RuleContext {
   query?: string;
   /** Request body as text, when the application supplied one. */
   body?: string;
+  /** The client's TLS fingerprint, when the platform provides one. */
+  clientTLS?: ClientTLS;
   /** Request timestamp */
   timestamp: number;
   /** IP enrichment data (populated async when available) */
@@ -235,6 +238,8 @@ export interface ViolationEvent {
    * Only carried for tripwires. No other header value is ever included.
    */
   cs?: ClientHeaderSignals;
+  /** The client's TLS fingerprint, as an ordinary report carries it. Tripwires only. */
+  client_tls?: ClientTLS;
   /** Additional metadata */
   metadata?: Record<string, any>;
   /** Whether this was a dry run */

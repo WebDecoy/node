@@ -1,3 +1,4 @@
+import { readClientTLS } from './client-tls';
 import { ruleBlockResponse, shouldSkipPath, type BlockResponse } from './adapter-core';
 import { normalizeIp, resolveClientIp, type TrustedProxies } from './client-ip';
 import type { Decision } from './decision';
@@ -69,6 +70,7 @@ export function createNodeHttpGuard(options: NodeHttpGuardOptions = {}): NodeHtt
           resolveClientIp({ headers, peer, trustProxy: options.trustProxy }) ??
           normalizeIp(peer) ??
           '127.0.0.1',
+        client_tls: readClientTLS({ headers, trustProxy: options.trustProxy }),
         timestamp: Date.now(),
       };
 

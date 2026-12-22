@@ -371,7 +371,7 @@ import { resolveClientIp } from '@webdecoy/node';
 const ip = resolveClientIp({
   headers: req.headers,
   peer: req.socket.remoteAddress,
-  trustProxy: 1, // proxies in front of this app; or 'cloudflare', 'railway', or your proxies' CIDRs
+  trustProxy: 1, // proxies in front of this app; or 'cloudflare', 'railway', 'vercel', or your proxies' CIDRs
 });
 ```
 

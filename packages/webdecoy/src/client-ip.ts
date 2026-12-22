@@ -45,11 +45,16 @@
  *   `<client>, <edge>`, so the client is two entries from the right. The
  *   common guess of `1` names Railway's edge for every visitor. With a CDN in
  *   front of Railway, configure for the CDN instead (`'cloudflare'`).
+ * - `'vercel'` — the app runs on Vercel with nothing else in front. Vercel
+ *   writes `X-Forwarded-For` itself, so the client is the last entry, as with
+ *   `1`. It also lets the SDK read the TLS fingerprint Vercel adds, which keeps
+ *   a client that changes network together. With a CDN in front of Vercel,
+ *   configure for the CDN instead.
  * - `string[]` — CIDRs (or bare addresses) of the proxies you run. The chain is
  *   walked right to left and the first address that isn't one of yours is the
  *   client. Use this when the depth varies.
  */
-export type TrustedProxies = false | number | 'cloudflare' | 'railway' | string[];
+export type TrustedProxies = false | number | 'cloudflare' | 'railway' | 'vercel' | string[];
 
 /** Headers as either a Node-style bag or a WHATWG `Headers`. */
 export type HeaderSource =
@@ -235,7 +240,7 @@ export function networkOf(raw: string | undefined | null): string | null {
   return `${groups.join(':')}::/64`;
 }
 
-function readHeader(headers: HeaderSource, name: string): string | undefined {
+export function readHeader(headers: HeaderSource, name: string): string | undefined {
   if (typeof (headers as { get?: unknown }).get === 'function') {
     return (headers as { get(n: string): string | null }).get(name) ?? undefined;
   }
@@ -286,6 +291,11 @@ export function resolveClientIp(options: ResolveClientIpOptions): string | undef
   // `<client>, <edge>`, which is two trusted hops under the counting model.
   if (trustProxy === 'railway') {
     return resolveClientIp({ headers, peer: options.peer, trustProxy: 2 });
+  }
+
+  // Vercel overwrites the chain with the address it saw: one trusted hop.
+  if (trustProxy === 'vercel') {
+    return resolveClientIp({ headers, peer: options.peer, trustProxy: 1 });
   }
 
   const chain = forwardedChain(headers);
