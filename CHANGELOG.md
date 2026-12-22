@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.50.0] - 2026-12-21
+
 ### Added
 
 - A tripwire hit now joins the same actor in the dashboard as the client's other requests. The report carries the request's header names plus its `Accept-Language` and `Accept-Encoding`. No other header value is sent.
