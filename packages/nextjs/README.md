@@ -168,7 +168,6 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
 
 export default withBotProtection(handler, {
   apiKey: process.env.WEBDECOY_API_KEY,
-  blockThreshold: 80, // default
 });
 ```
 

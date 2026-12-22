@@ -659,7 +659,7 @@ const wd = new WebDecoy({
   apiKey: process.env.WEBDECOY_API_KEY,    // optional — only for platform features
   apiUrl: 'https://in.webdecoy.com',       // optional (this is the default)
   enableTLSFingerprinting: true,           // optional (default: true)
-  threatScoreThreshold: 70,                // optional, 0–100 (default: 80)
+  threatScoreThreshold: 80,                // optional minimum confidence; default 80 in legacy mode only
   timeout: 5000,                           // optional, ms (default: 5000)
   debug: false,                            // optional (default: false)
   tlsRejectUnauthorized: true,             // optional (default: true)
