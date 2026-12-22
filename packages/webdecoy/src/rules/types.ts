@@ -194,6 +194,16 @@ export interface TripwireConfig {
   dryRun?: boolean;
 }
 
+/** What a tripwire report says about the client's headers: names, and two values. */
+export interface ClientHeaderSignals {
+  /** Header names, lowercased and sorted. */
+  hn: string[];
+  /** Accept-Language */
+  al: string;
+  /** Accept-Encoding */
+  ae: string;
+}
+
 /**
  * A violation event recorded when a rule triggers
  */
@@ -219,6 +229,12 @@ export interface ViolationEvent {
    * for deception rules (tripwires); undefined otherwise.
    */
   clearance?: string;
+  /**
+   * The client's header names plus its Accept-Language and Accept-Encoding, so
+   * WebDecoy can group a tripwire hit with the same client's other requests.
+   * Only carried for tripwires. No other header value is ever included.
+   */
+  cs?: ClientHeaderSignals;
   /** Additional metadata */
   metadata?: Record<string, any>;
   /** Whether this was a dry run */
