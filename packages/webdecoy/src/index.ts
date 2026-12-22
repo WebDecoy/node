@@ -39,6 +39,7 @@ export type {
   LocalAnalysis,
   SDKDetectionRequest,
   SDKDetectionResponse,
+  RequestVerdict,
   OffensiveToolFamily,
   OffensiveToolchainObservation,
   FrameworkEvidenceObservation,
