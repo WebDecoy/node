@@ -106,6 +106,7 @@ export class WebDecoy {
       apiUrl: config.apiUrl || 'https://in.webdecoy.com',
       enableTLSFingerprinting: config.enableTLSFingerprinting ?? true,
       decisionMode: resolveDecisionMode(config.decisionMode),
+      decisionPolicy: config.decisionPolicy ?? 'standard',
       threatScoreThreshold: config.threatScoreThreshold,
       timeout: config.timeout ?? 5000,
       debug: config.debug ?? false,
@@ -779,6 +780,7 @@ export class WebDecoy {
         request_metadata: metadata,
         local_analysis: localAnalysis,
         ...(unified && { decision_mode: 'unified_v1' }),
+        ...(unified && (options.decisionPolicy ?? this.config.decisionPolicy) === 'strict' && { decision_policy: 'strict' as const }),
         ...(applicationContext && { application_context: applicationContext }),
       });
 
@@ -805,7 +807,9 @@ export class WebDecoy {
       const decision = new Decision({
         conclusion,
         reason: allowed ? undefined : unified
-          ? `Unified verdict ${detection.decision} (score ${detection.unified_score}, confidence ${detection.confidence})`
+          ? detection.decision_rule
+            ? `Unified verdict ${detection.decision} by rule ${detection.decision_rule}`
+            : `Unified verdict ${detection.decision} (score ${detection.unified_score}, confidence ${detection.confidence})`
           : `Threat score ${detection.confidence} (threshold ${threshold})`,
         detection,
         id,
