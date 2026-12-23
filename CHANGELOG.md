@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.55.0] - 2026-12-23
+
+### Security
+
+- The Vercel clearance validator accepts a clearance cookie only from the browser that earned it when the cookie carries a browser binding. A mismatch means the visitor is checked again. The binding compares the User-Agent, never the IP address, so a visitor who changes networks or uses a VPN keeps their clearance. Cookies without a binding work as before.
+
 ## [0.54.0] - 2026-12-23
 
 ### Added
