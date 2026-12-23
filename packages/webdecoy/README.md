@@ -266,6 +266,10 @@ return served;
 
 The answer is `'blocked'`, `'challenged'` or `'served'`. With a site-scoped key, an explicit challenge appears in Requests even when the detection was not stored. The clearance service records a graded browser-check grant. When your application reports serving a request with that recent clearance, Requests shows the first reported HTTP status and the SDK verdict. Ordinary served visits generate no extra event. A report never throws and never delays the response. `sdk.reportResponse(decision, answer, { status, waitUntil })` does the same without the guard.
 
+### Connect a browser check to its result
+
+When your app renders a scored WebDecoy challenge, call `guard.sdk.challengeReference(decision)` and supply the returned UUID as the renderer’s `challengeRef`. Pass the same decision to `guard.report(decision, 'challenged', 403, { waitUntil })` after selecting the response. The reference identifies one challenge across verification retries. It grants no access. Reporting ordinary responses is unchanged.
+
 ## Use the decision in Stripe Radar
 
 `stripeMetadata(decision)` turns a decision into Stripe metadata, so a Radar rule can block or review a payment a bot created. Attach it where your server creates the payment:

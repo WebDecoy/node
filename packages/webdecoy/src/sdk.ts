@@ -452,6 +452,15 @@ export class WebDecoy {
   }
 
   /**
+   * Reserve the event ID used when this decision is reported as challenged.
+   * Supply it to the scored page as challengeRef. This neither sends a
+   * report nor changes the verdict. Use the same decision in reportResponse.
+   */
+  challengeReference(decision: Decision): string {
+    return this.browserChecks.reference(decision);
+  }
+
+  /**
    * Say what your application answered a request `protect()` checked: it
    * refused it, challenged it, or served it. The verdict is given before the
    * response exists and your code may overrule it, so only you know. The

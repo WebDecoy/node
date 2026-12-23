@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.54.0] - 2026-12-23
+
+### Added
+
+- Call `sdk.challengeReference(decision)` when rendering a scored browser check to connect the page to the challenge reported for that decision.
+
 ## [0.53.0] - 2026-12-23
 
 ### Added
