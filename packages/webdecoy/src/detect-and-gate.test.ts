@@ -289,3 +289,29 @@ describe('createDetectAndGate', () => {
     warn.mockRestore();
   });
 });
+
+describe('a tripwire hit is delivered before the platform freezes the function', () => {
+  // The method reads `this`, as a platform's own context object may.
+  class PlatformContext {
+    pending: Promise<unknown>[] = [];
+    waitUntil(p: Promise<unknown>): void {
+      this.pending.push(p);
+    }
+  }
+
+  it.each([
+    ['createVercelMiddleware', () => createVercelMiddleware({ apiKey: API_KEY })],
+    ['createDetectAndGate', () => createDetectAndGate({ apiKey: API_KEY })],
+  ])('%s hands the report to waitUntil', async (_name, make) => {
+    const calls = stubWebDecoy();
+    const context = new PlatformContext();
+    await make()(new Request(`${site()}/.env`, { headers: BROWSER_HEADERS }), context);
+
+    expect(context.pending.length).toBeGreaterThan(0);
+    // Nothing but the registered work is awaited: no batch timer runs here.
+    await Promise.all(context.pending);
+    const sent = calls.filter((c) => c.url.includes('/api/v1/sdk/violations/batch'));
+    expect(sent).toHaveLength(1);
+    expect(JSON.stringify(sent[0].body)).toContain('/.env');
+  });
+});
