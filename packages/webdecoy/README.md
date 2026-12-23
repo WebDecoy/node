@@ -266,6 +266,42 @@ return served;
 
 The answer is `'blocked'`, `'challenged'` or `'served'`. With a site-scoped key, an explicit challenge appears in Requests even when the detection was not stored. The clearance service records a graded browser-check grant. When your application reports serving a request with that recent clearance, Requests shows the first reported HTTP status and the SDK verdict. Ordinary served visits generate no extra event. A report never throws and never delays the response. `sdk.reportResponse(decision, answer, { status, waitUntil })` does the same without the guard.
 
+## Use the decision in Stripe Radar
+
+`stripeMetadata(decision)` turns a decision into Stripe metadata, so a Radar rule can block or review a payment a bot created. Attach it where your server creates the payment:
+
+```ts
+import { stripeMetadata } from '@webdecoy/node';
+
+app.post('/create-payment-intent', async (req, res) => {
+  const intent = await stripe.paymentIntents.create({
+    amount: 2000,
+    currency: 'usd',
+    metadata: { order_id: orderId, ...stripeMetadata(req.webdecoyDecision) },
+  });
+  res.json({ clientSecret: intent.client_secret });
+});
+```
+
+With Stripe Checkout in payment mode, pass it as `payment_intent_data.metadata`. Then add rules in Radar. Custom rules need Radar Plus or Radar Pro:
+
+```text
+Block if ::webdecoy_decision:: = 'deny'
+Request 3D Secure if ::webdecoy_decision:: = 'challenge'
+```
+
+| Key | Values |
+|---|---|
+| `webdecoy_decision` | `allow`, `challenge`, `deny` or `error` (no verdict was reached) |
+| `webdecoy_rule` | The rule behind the decision, such as `forged_identity` |
+| `webdecoy_automation` | `automated`, `likely_automated` or `unknown` |
+| `webdecoy_identity` | `verified`, `claimed`, `forged` or `none` |
+| `webdecoy_agent` | The agent it says it is, such as `Googlebot`. Trust it only when the identity is `verified`. |
+| `webdecoy_behaviour` | `none`, `suspicious` or `hostile` |
+| `webdecoy_detection_id` | The detection in your WebDecoy dashboard, when it was stored |
+
+A key is left out when there is no answer for it, and a Radar comparison against a missing key never matches, so payments without the metadata are unaffected. The metadata describes the request that created the payment, not later attempts to confirm it. In `enforce` mode a denied or challenged request never reaches your handler, so these rules do their work in `monitor` mode.
+
 ## Vercel middleware: detection and clearance
 
 One Routing Middleware file for Astro, SvelteKit, Nuxt, Remix or a static site on Vercel. It reports bots to WebDecoy and runs the clearance gate on the paths you protect, both configured from the project's environment.
