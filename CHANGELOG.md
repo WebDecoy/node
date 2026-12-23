@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.53.0] - 2026-12-23
+
+### Added
+
+- `stripeMetadata(decision)` turns a decision into Stripe metadata. Attach it when you create a payment and your Radar rules can act on it, for example `Block if ::webdecoy_decision:: = 'deny'`. It holds no IP address or User-Agent and makes no network call.
+
 ## [0.52.0] - 2026-12-23
 
 ### Added

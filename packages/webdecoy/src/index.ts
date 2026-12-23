@@ -71,6 +71,9 @@ export type {
 export { Decision, newDecisionId } from './decision';
 export type { Conclusion, RuleState, RuleOutcome, DecisionInit } from './decision';
 
+// The decision as Stripe metadata, for Radar rules on a payment.
+export { stripeMetadata } from './stripe-metadata';
+
 // What counts as the same caller. Exported so an application can derive the
 // same key the SDK does — two answers to "who is this" is one too many.
 export { deriveKey, DEFAULT_CHARACTERISTICS } from './characteristics';
