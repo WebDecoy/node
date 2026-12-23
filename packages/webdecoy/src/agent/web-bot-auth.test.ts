@@ -38,6 +38,7 @@ function componentValue(name: string, u: URL, method: string): string {
     case '@target-uri':
       return `${u.protocol}//${canonicalAuthority(u)}${u.pathname}${u.search}`;
     default:
+      if (name.startsWith('x-h')) return 'v';
       throw new Error(`test helper: unhandled component ${name}`);
   }
 }
@@ -163,6 +164,42 @@ describe('AgentVerifier — Web Bot Auth', () => {
     });
     const req = new Request('https://bot.example/api/data?x=1', { method: 'POST', headers });
     expect((await verifier.verify(req)).status).toBe('verified');
+  });
+
+  // Correctly signed, so only the limits refuse these.
+  it('does not verify a signature that covers a component twice', async () => {
+    const { privateKey, keyid, verifier } = await fixture();
+    const url = 'https://bot.example/foo';
+    const headers = await signHeaders({ privateKey, keyid, url, components: ['@authority', '@path', '@path'] });
+    expect((await verifier.verify(new Request(url, { headers }))).status).toBe('claimed');
+  });
+
+  it('accepts four signatures on a request and refuses five', async () => {
+    const { privateKey, keyid, verifier } = await fixture();
+    const url = 'https://bot.example/foo';
+    const status = async (n: number) => {
+      const headers = await signHeaders({ privateKey, keyid, url });
+      for (const name of ['signature-input', 'signature']) {
+        const copies = Array.from({ length: n - 1 }, (_, i) => headers[name].replace(/^sig1=/, `other${i}=`));
+        headers[name] = [headers[name], ...copies].join(', ');
+      }
+      return (await verifier.verify(new Request(url, { headers }))).status;
+    };
+    expect(await status(4)).toBe('verified');
+    expect(await status(5)).toBe('claimed');
+  });
+
+  it('accepts 32 covered components and refuses 33', async () => {
+    const { privateKey, keyid, verifier } = await fixture();
+    const url = 'https://bot.example/foo';
+    const status = async (n: number) => {
+      const extra = Array.from({ length: n - 2 }, (_, i) => `x-h${i}`);
+      const headers = await signHeaders({ privateKey, keyid, url, components: ['@authority', ...extra] });
+      for (const name of extra) headers[name] = 'v';
+      return (await verifier.verify(new Request(url, { headers }))).status;
+    };
+    expect(await status(32)).toBe('verified');
+    expect(await status(33)).toBe('claimed');
   });
 
   it('flags a tampered signature over a known key as impersonation', async () => {

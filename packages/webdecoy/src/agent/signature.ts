@@ -16,6 +16,12 @@ import { parseDictionary, parseBareString, type DictEntry, type BareItem } from 
 import { resolveSignatureAgent } from './identity';
 
 const TAG = 'web-bot-auth';
+
+// The sender writes the signature list and the component lists, and the base is
+// built before the signature is checked, so both are capped. Real signers send
+// one signature over a handful of components.
+const MAX_SIGNATURES = 4;
+const MAX_COMPONENTS = 32;
 const encoder = new TextEncoder();
 
 /** A verification key resolved from a trusted directory, ready for WebCrypto. */
@@ -100,6 +106,10 @@ export async function verifyWebBotAuth(
     sigs = parseSignatureBytes(sigHeader);
   } catch {
     return { outcome: 'claimed', reason: 'malformed-signature' };
+  }
+
+  if (members.filter((m) => m.params.get('tag') === TAG).length > MAX_SIGNATURES) {
+    return { outcome: 'claimed', reason: 'too-many-signatures' };
   }
 
   const now = Date.now() / 1000;
@@ -203,9 +213,15 @@ function numeric(v: BareItem | undefined): number | undefined {
 // --- signature base (RFC 9421 §2.5, Web Bot Auth profile subset) ---
 
 function buildSignatureBase(req: NormalizedRequest, m: SigInputMember): string {
+  if (m.components.length > MAX_COMPONENTS) throw new Error('too many covered components');
   const lines: string[] = [];
+  const seen = new Set<string>();
   for (const c of m.components) {
-    lines.push(`${serializeComponentId(c)}: ${componentValue(req, c)}`);
+    const id = serializeComponentId(c);
+    // RFC 9421 §2: a component identifier appears at most once.
+    if (seen.has(id)) throw new Error(`component ${id} is covered more than once`);
+    seen.add(id);
+    lines.push(`${id}: ${componentValue(req, c)}`);
   }
   lines.push(`"@signature-params": ${m.raw.trim()}`);
   return lines.join('\n');
