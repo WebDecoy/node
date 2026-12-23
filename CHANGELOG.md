@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.52.0] - 2026-12-23
+
+### Added
+
+- The Vercel clearance validator's challenge page can offer hosted FCaptcha. When a scored browser check needs more proof and the site is connected to hosted FCaptcha, the visitor gets a button to confirm they are human instead of a refusal. If your site sets a Content Security Policy on that page, allow `https://fcaptcha.webdecoy.com` in `script-src` and `connect-src`, and `blob:` in `worker-src`.
+
 ## [0.51.2] - 2026-12-22
 
 ### Security
