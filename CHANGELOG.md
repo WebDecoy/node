@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.51.2] - 2026-12-22
+
+### Security
+
+- Web Bot Auth verification refuses a signature that covers the same component twice or more than 32 components, and a request with more than 4 such signatures. Repeated components could make one request use far more memory than its size. This applies to the SDK's own check and to the Vercel clearance validator. Real agents send one signature over a few components and are not affected.
+
 ## [0.51.1] - 2026-12-22
 
 ### Fixed
