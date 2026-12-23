@@ -107,12 +107,15 @@ export function createDetectAndGate(
     }
   }
 
-  async function detect(request: Request, apiKey: string) {
+  async function detect(request: Request, apiKey: string, context?: ClearanceContext) {
     try {
       const g = guardFor(apiKey);
       if (!g) return null;
       if (shouldSkipPath(new URL(request.url).pathname, options.skipPaths)) return null;
-      return await g.check(request);
+      // A tripwire hit is sent after the response. Without the platform's hook
+      // the function can be frozen before the report leaves.
+      const waitUntil = context?.waitUntil && ((p: Promise<unknown>) => context.waitUntil!(p));
+      return await g.check(request, undefined, { waitUntil });
     } catch {
       return null; // fail open
     }
@@ -131,7 +134,7 @@ export function createDetectAndGate(
     if (!apiKey) return { outcome: await runGate(request, context), decision: null };
 
     // Concurrently: neither depends on the other, and the request waits on both.
-    const [guarded, gated] = await Promise.all([detect(request, apiKey), runGate(request, context)]);
+    const [guarded, gated] = await Promise.all([detect(request, apiKey, context), runGate(request, context)]);
     if (!guarded) return { outcome: gated, decision: null };
 
     const { decision, response } = guarded;

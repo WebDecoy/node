@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.51.1] - 2026-12-22
+
+### Fixed
+
+- `@webdecoy/node/vercel` and `@webdecoy/nextjs/vercel` now pass the platform's `waitUntil` to detection, so a tripwire hit is delivered before the function is frozen. `withWebDecoy`, `createFetchGuard` and the other adapters already did this.
+
 ## [0.51.0] - 2026-12-22
 
 ### Added
