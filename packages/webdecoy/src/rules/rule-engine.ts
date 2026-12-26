@@ -5,6 +5,7 @@
 
 import { Rule, RuleContext, RuleResult, RuleEngineResult, ViolationEvent } from './types';
 import type { RuleOutcome } from '../decision';
+import { clientHeaderSignals } from '../report-headers';
 
 /** Pull the wd_clearance token from a request's Cookie header, if present. */
 function extractClearance(headers: Record<string, string>): string | undefined {
@@ -82,6 +83,8 @@ export class RuleEngine {
           userAgent: context.userAgent,
           reason: result.reason,
           clearance: result.rule === 'tripwire' ? extractClearance(context.headers) : undefined,
+          cs: result.rule === 'tripwire' ? clientHeaderSignals(context.headers) : undefined,
+          client_tls: result.rule === 'tripwire' ? context.clientTLS : undefined,
           metadata: result.metadata,
           dryRun,
           timestamp: new Date(context.timestamp).toISOString(),

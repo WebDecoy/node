@@ -190,6 +190,8 @@ const wd = new WebDecoy({
 | `honeytoken()` | Returns `{ path, linkHtml }`: a hidden decoy link and the path to arm with `tripwire({ paths: [path] })`. | No |
 | `rateLimit({ max, window, algorithm?, keyBy?, store?, action?, dryRun? })` | Fixed or sliding window, keyed by IP by default. In-memory unless you pass a shared `store` (for example `upstashRateLimitStore()`). | No |
 | `attackSignatures({ inspect?, exclude?, action?, dryRun? })` | Denies requests carrying unambiguous injection payloads. | No |
+| `loginLockout({ paths?, methods?, maxFailures?, store?, network?, action?, dryRun? })` | Escalating login lockouts with network aggregation. Report failures with `recordFailure(decision.key)`. | No |
+| `exploitPaths({ groups?, exclude?, action?, dryRun? })` | Denies requests for secret files, dumps and debug endpoints: `.env` variants, `.git`, cloud credential files, `/actuator`, Vite's `/@fs/`. | No |
 | `webBotAuth()` | Verifies Web Bot Auth (RFC 9421) agent signatures and Personal Agent Protocol sessions, and denies impersonators of known agents. | No |
 | `botPolicy({ deny, allow })` | One crawler policy that produces both your `robots.txt` and the rule that enforces it. | No |
 | `filter({ expression, action?, dryRun? })` | Expressions over IP reputation and geo, such as `ip.tor` or `ip.country in ["CN", "RU"]`. | Yes |
@@ -198,7 +200,7 @@ A tripwire match is evidence, not proof of intent: link prefetchers, preview bot
 
 ### Rule violation delivery
 
-Local rules decide the request before the SDK reports their events. With an API key, the SDK sends rule violations to ingest in batches. Rate limits and rule dry runs are violation events. Framework adapters mark monitor-mode violations as dry runs and omit tripwire clearance tokens. An enforced tripwire denial can also appear in Detections.
+Local rules decide the request before the SDK reports their events. With an API key, the SDK sends rule violations to ingest in batches. Rate limits and rule dry runs are violation events. Framework adapters mark monitor-mode violations as dry runs and omit tripwire clearance tokens. A tripwire event also carries the request's header names, `Accept-Language` and `Accept-Encoding`, so the hit joins the same actor as the client's other requests. No other header value is sent. An enforced tripwire denial can also appear in Detections.
 
 For a long-lived SDK instance, call `getViolationDeliveryStats()` for counts of events acknowledged by ingest, failed batches, discarded events, and events waiting for an attempt. Call `await sdk.destroy()` during graceful shutdown to finish an in-flight send and attempt the remaining queue. Reporting has a fixed in-memory buffer. When the client pauses after a failure, unattempted events stay buffered. An attempted batch with an uncertain acknowledgment is discarded to avoid replaying its server-side effects.
 
@@ -223,6 +225,86 @@ export default {
 ```
 
 Options: everything in [Configuration](#configuration), plus `mode` (default `'monitor'`), `skipPaths`, `trustProxy` (default `1`), `getIP`, `honeytoken` (default on when an `apiKey` is set; injects a hidden trap link into HTML through `decorate()`) and `onBlocked`.
+
+### Report the account and action behind a request
+
+Pass `applicationContext` to show, beside a stored detection in the dashboard, which account and action your application saw. It needs a property-scoped API key. It never changes the score or the decision.
+
+```ts
+const { response } = await guard.check(request, undefined, {
+  waitUntil: (task) => ctx.waitUntil(task),
+  applicationContext: {
+    requestId: crypto.randomUUID(), // the reference you write to your own log
+    action: 'order.create',
+    outcome: 'attempted', // checked before the handler ran
+    accountRef: session?.accountId, // an opaque id, never an email
+    authenticated: !!session,
+  },
+});
+```
+
+Resolve the session before calling `check`, from your own verified cookie or token and never from a header the visitor controls. References are 1 to 128 letters, digits, dots, underscores, colons or hyphens. A context outside that contract is left out of the report and logged as a warning; the request is still checked. `sdk.protect(metadata, { applicationContext })` takes the same option.
+
+## Report what your application answered
+
+WebDecoy gives its verdict before your response exists, and your code may overrule it. The dashboard can only show what happened to a request if your application says so.
+
+The Express, Fastify, Next.js and Hono adapters report this for you. With the fetch guard, its own refusals in `enforce` mode are reported, and your code reports the rest:
+
+```ts
+const { decision, response } = await guard.check(request, undefined, { waitUntil });
+if (response) return response; // the guard refused and reported it
+
+if (needsBrowserCheck(request)) {
+  guard.report(decision, 'challenged', 403, { waitUntil });
+  return challengePage();
+}
+const served = await handle(request);
+guard.report(decision, 'served', served.status, { waitUntil });
+return served;
+```
+
+The answer is `'blocked'`, `'challenged'` or `'served'`. With a site-scoped key, an explicit challenge appears in Requests even when the detection was not stored. The clearance service records a graded browser-check grant. When your application reports serving a request with that recent clearance, Requests shows the first reported HTTP status and the SDK verdict. Ordinary served visits generate no extra event. A report never throws and never delays the response. `sdk.reportResponse(decision, answer, { status, waitUntil })` does the same without the guard.
+
+### Connect a browser check to its result
+
+When your app renders a scored WebDecoy challenge, call `guard.sdk.challengeReference(decision)` and supply the returned UUID as the renderer’s `challengeRef`. Pass the same decision to `guard.report(decision, 'challenged', 403, { waitUntil })` after selecting the response. The reference identifies one challenge across verification retries. It grants no access. Reporting ordinary responses is unchanged.
+
+## Use the decision in Stripe Radar
+
+`stripeMetadata(decision)` turns a decision into Stripe metadata, so a Radar rule can block or review a payment a bot created. Attach it where your server creates the payment:
+
+```ts
+import { stripeMetadata } from '@webdecoy/node';
+
+app.post('/create-payment-intent', async (req, res) => {
+  const intent = await stripe.paymentIntents.create({
+    amount: 2000,
+    currency: 'usd',
+    metadata: { order_id: orderId, ...stripeMetadata(req.webdecoyDecision) },
+  });
+  res.json({ clientSecret: intent.client_secret });
+});
+```
+
+With Stripe Checkout in payment mode, pass it as `payment_intent_data.metadata`. Then add rules in Radar. Custom rules need Radar Plus or Radar Pro:
+
+```text
+Block if ::webdecoy_decision:: = 'deny'
+Request 3D Secure if ::webdecoy_decision:: = 'challenge'
+```
+
+| Key | Values |
+|---|---|
+| `webdecoy_decision` | `allow`, `challenge`, `deny` or `error` (no verdict was reached) |
+| `webdecoy_rule` | The rule behind the decision, such as `forged_identity` |
+| `webdecoy_automation` | `automated`, `likely_automated` or `unknown` |
+| `webdecoy_identity` | `verified`, `claimed`, `forged` or `none` |
+| `webdecoy_agent` | The agent it says it is, such as `Googlebot`. Trust it only when the identity is `verified`. |
+| `webdecoy_behaviour` | `none`, `suspicious` or `hostile` |
+| `webdecoy_detection_id` | The detection in your WebDecoy dashboard, when it was stored |
+
+A key is left out when there is no answer for it, and a Radar comparison against a missing key never matches, so payments without the metadata are unaffected. The metadata describes the request that created the payment, not later attempts to confirm it. In `enforce` mode a denied or challenged request never reaches your handler, so these rules do their work in `monitor` mode.
 
 ## Vercel middleware: detection and clearance
 
@@ -287,13 +369,33 @@ const wd = new WebDecoy({
 
 Also accepted: `characteristics` (what identifies the same caller for rate limits and caching; default the client IP), `decisionCache`, `webBotAuth`, `logger` (any object with `debug`/`info`/`warn`/`error`; `fromPino()` adapts pino) and `tracer` (an OpenTelemetry tracer).
 
-`protect()` also takes per-request options: `threshold`, `skipLocalAnalysis` and `metadata`.
+`protect()` also takes per-request options: `decisionPolicy`, `threshold`, `skipLocalAnalysis` and `metadata`.
 
 ### Unified cloud decisions
 
-Since 0.40.0 this is the default for `WebDecoy`, `createFetchGuard()`, and the Express, Fastify, Hono, and Next.js adapters: the SDK acts on the same score the dashboard shows. Set `decisionMode: 'legacy'` to keep the older ingest decision and its default 80 confidence minimum. Adapter monitor mode exposes the verdict on `webdecoyDecision` while serving the request. `decision.detection.unified_score` is the score at request time. Later enrichment can update the detection in the dashboard.
+Since 0.40.0 this is the default for `WebDecoy`, `createFetchGuard()`, and the Express, Fastify, Hono, and Next.js adapters: the SDK acts on the decision WebDecoy returns, and `decision.detection.decision_rule` names the one rule behind it. Set `decisionMode: 'legacy'` to keep the older ingest decision and its default 80 confidence minimum. Adapter monitor mode exposes the verdict on `webdecoyDecision` while serving the request. `decision.detection.unified_score` is the score at request time. Later enrichment can update the detection in the dashboard.
 
-Ingest applies its own confidence gates. An explicit `threshold`, `threatScoreThreshold`, or Next.js Pages `blockThreshold` can add a minimum confidence. Cloud-eligible requests each get their own unified verdict, including repeats from the same caller. During a cloud outage or an invalid response, the request proceeds with an `ERROR` decision.
+Every decision comes from a short list of rules. An attack, a request for a secret file or a forged crawler identity is blocked. A trap hit or an automated browser is challenged. A verified agent passes. A program that did nothing wrong, such as curl, is allowed by default. To challenge it as well, set `decisionPolicy: 'strict'` on routes no script has business on:
+
+```typescript
+app.use(['/login', '/signup', '/checkout'], webdecoy({ apiKey, mode: 'enforce', decisionPolicy: 'strict' }));
+```
+
+Do not set it on a whole site or an API: webhooks and uptime checks would be challenged too.
+
+`decision.detection.verdict` has the three answers behind the decision, so your code can branch on them instead of a score:
+
+```typescript
+const { verdict } = decision.detection;
+
+if (verdict?.behaviour.severity === 'hostile') alertSecurity(decision.id);
+if (verdict?.identity.value === 'verified') serveCrawlerVersion(verdict.identity.agent);
+if (verdict?.automation.value === 'automated') skipAnalytics();
+```
+
+`verdict` is absent when a local rule or an outage settled the request. An `automation` of `unknown` means nothing proves automation, not that the visitor is a person.
+
+An explicit `threshold`, `threatScoreThreshold`, or Next.js Pages `blockThreshold` can add a minimum confidence. Cloud-eligible requests each get their own unified verdict, including repeats from the same caller. During a cloud outage or an invalid response, the request proceeds with an `ERROR` decision.
 
 Local rules decide first. The cloud gate forwards requests with a local bot signal, TLS material, or an explicit `skipLocalAnalysis` bypass. A datacenter IP or a missing Sec-CH-UA alone stays local. With `tracer` configured, count `webdecoy.cloud.admission` by `webdecoy.cloud.decision_mode`. The `local_gate` outcome includes two booleans for the datacenter and missing Sec-CH-UA observations. `cloud` records requests handed to the client and `backoff` records calls skipped during an outage. These attributes contain only bounded outcomes and booleans.
 
@@ -309,7 +411,7 @@ import { resolveClientIp } from '@webdecoy/node';
 const ip = resolveClientIp({
   headers: req.headers,
   peer: req.socket.remoteAddress,
-  trustProxy: 1, // proxies in front of this app; or 'cloudflare', 'railway', or your proxies' CIDRs
+  trustProxy: 1, // proxies in front of this app; or 'cloudflare', 'railway', 'vercel', or your proxies' CIDRs
 });
 ```
 

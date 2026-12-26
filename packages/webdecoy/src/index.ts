@@ -31,6 +31,7 @@ export { SDK_VERSION } from './version';
 export type {
   WebDecoyConfig,
   DecisionMode,
+  DecisionPolicy,
   EnforcementMode,
   SDKCheckin,
   TLSInfo,
@@ -38,11 +39,15 @@ export type {
   LocalAnalysis,
   SDKDetectionRequest,
   SDKDetectionResponse,
+  RequestVerdict,
   OffensiveToolFamily,
   OffensiveToolchainObservation,
   FrameworkEvidenceObservation,
   ProtectResult,
   ProtectOptions,
+  ApplicationContext,
+  ApplicationResponse,
+  ApplicationOutcome,
   SSRFCanary,
   SSRFCanaryOptions,
   SSRFInitiationReceipt,
@@ -66,6 +71,9 @@ export type {
 export { Decision, newDecisionId } from './decision';
 export type { Conclusion, RuleState, RuleOutcome, DecisionInit } from './decision';
 
+// The decision as Stripe metadata, for Radar rules on a payment.
+export { stripeMetadata } from './stripe-metadata';
+
 // What counts as the same caller. Exported so an application can derive the
 // same key the SDK does — two answers to "who is this" is one too many.
 export { deriveKey, DEFAULT_CHARACTERISTICS } from './characteristics';
@@ -86,8 +94,10 @@ export {
 // adapters are not the only place that needs the answer: an application that
 // builds its own RequestMetadata, or rate-limits something of its own, has to
 // derive the address the same way or the two disagree about who the caller is.
-export { resolveClientIp, normalizeIp, ipInCidr } from './client-ip';
+export { resolveClientIp, normalizeIp, ipInCidr, networkOf } from './client-ip';
 export type { TrustedProxies, ResolveClientIpOptions, HeaderSource } from './client-ip';
+export { readClientTLS } from './client-tls';
+export type { ClientTLS, ReadClientTLSOptions } from './client-tls';
 
 // The edge validator's verdict, as the origin sees it. Exported as a
 // value, not only a type: readEdgeVerdict() is how an application that is not
@@ -168,6 +178,14 @@ export {
   attackSignatures,
   AttackSignatureRule,
   ATTACK_SIGNATURE_IDS,
+  exploitPaths,
+  ExploitPathRule,
+  inspectExploitPath,
+  EXPLOIT_PATH_GROUPS,
+  EXPLOIT_PATH_PATTERN_IDS,
+  loginLockout,
+  LoginLockoutRule,
+  MemoryLockoutStore,
   webBotAuth,
   honeytoken,
   RuleEngine,
@@ -198,6 +216,11 @@ export type {
   BotPolicyOptions,
   RobotsTxtOptions,
   AttackSignatureConfig,
+  ExploitPathConfig,
+  ExploitPathHit,
+  LoginLockoutConfig,
+  LockoutState,
+  LockoutStore,
   WebBotAuthConfig,
   HoneytokenOptions,
   Honeytoken,

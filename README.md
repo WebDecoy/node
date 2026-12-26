@@ -256,6 +256,8 @@ const wd = new WebDecoy({
 - **`webBotAuth({ onImpersonation?, onClaimed?, allowCategories? })`** — verify AI-agent signatures (Web Bot Auth / RFC 9421, and Personal Agent Protocol sessions) locally; deny impersonators of known agents. No key.
 - **`filter({ expression, action? })`** — an expression language over IP reputation/geo (e.g. `ip.tor`, `ip.country in ["CN", "RU"]`). Requires an API key for enrichment.
 - **`attackSignatures({ inspect?, exclude?, action? })`** — deny requests carrying unambiguous injection payloads. No key. See [attack signatures](#attack-signatures).
+- **`exploitPaths({ groups?, exclude?, action?, dryRun? })`** — deny requests for secret files, dumps and debug endpoints (`.env` in every variant, `.git`, cloud credential files, `docker-compose.yml`, `/actuator`, Vite's `/@fs/`). No key. See [exploit paths](#exploit-paths).
+- **`loginLockout({ paths?, maxFailures?, store? })`** — escalating login lockouts (10 minutes, an hour, a day) with /24 and /64 network aggregation. You report failed logins; the rule refuses the next attempts. No key. See [login lockouts](#login-lockouts).
 
 ## Verify AI agents (Web Bot Auth and Personal Agent Protocol)
 
@@ -538,6 +540,61 @@ attacks. Turn them on with `dryRun: true` first. The `Cookie` header is never
 inspected at all — session tokens are opaque, and one that trips a signature logs
 a user out for a reason nobody can explain.
 
+## Exploit paths
+
+`tripwire()` matches a short list of exact bait paths. `exploitPaths()` covers the
+probes that come in a hundred disguises: `/.env.production`, `/api/.env`,
+`/%2eenv`, `/.git/HEAD`, `/credentials.json`, `/docker-compose.yml`,
+`/@fs/etc/passwd`, `/actuator/env`.
+
+```typescript
+const sdk = new WebDecoy({
+  // tripwire() first, so a bait path it names is reported as a tripwire.
+  rules: [tripwire(), exploitPaths({ dryRun: true }), attackSignatures()],
+});
+```
+
+Groups are `secret_files`, `backups_and_logs` and `exploit_paths`; `exclude`
+takes pattern ids (`EXPLOIT_PATH_PATTERN_IDS`), for example `['sql_dump']` if
+your app really serves `.sql` files. Only the path is inspected, decoded at most
+twice. Root-only names stay root-only, runtime config such as `/env.json` is never
+matched, and Vite's `/@fs/` and `/@id/` are skipped when `NODE_ENV` is
+`development`, where they are the dev server's own requests.
+
+## Login lockouts
+
+Your login handler knows whether the password was right; the SDK does not. So
+`loginLockout()` is a rule plus two calls you make from the handler:
+
+```typescript
+const lockout = loginLockout({ paths: ['/login'] });
+const sdk = new WebDecoy({ rules: [tripwire(), lockout] });
+
+app.post('/login', async (req, res) => {
+  const ok = await checkPassword(req.body);
+  const key = req.webdecoyDecision?.key; // the decision's caller key
+  if (ok) await lockout.recordSuccess(key);
+  else await lockout.recordFailure(key);
+  // ...
+});
+```
+
+- Five failures in 15 minutes lock the caller out for 10 minutes, then an hour,
+  then a day. The ladder resets after a quiet day.
+- Failures also count for the caller's network (/24 or /64). A network is locked
+  at 20 failures, and only when at least three addresses failed, so one person
+  behind a NAT cannot lock out everyone sharing it. `network: false` turns this off.
+- Only `POST` to `paths` is refused, as a 429 with `Retry-After`. The login page
+  itself still loads. `action: 'DENY'` for a 403, `dryRun: true` to watch first.
+- `recordSuccess()` clears the count, not the ladder. `unlock(key)` lifts
+  everything for a caller and its network.
+- The caller is the decision's characteristic key (the IP unless you set
+  `characteristics`), the same key `rateLimit()` uses.
+
+State is in memory by default. With more than one process, pass a shared
+`store`: any object with `get(key)`, `set(key, value, ttlSeconds)` and
+`delete(key)`, sync or async, for example a thin wrapper over Redis.
+
 ## Rate limits across more than one process
 
 `rateLimit()` counts in this process's memory by default. That is correct for a
@@ -602,7 +659,7 @@ const wd = new WebDecoy({
   apiKey: process.env.WEBDECOY_API_KEY,    // optional — only for platform features
   apiUrl: 'https://in.webdecoy.com',       // optional (this is the default)
   enableTLSFingerprinting: true,           // optional (default: true)
-  threatScoreThreshold: 70,                // optional, 0–100 (default: 80)
+  threatScoreThreshold: 80,                // optional minimum confidence; default 80 in legacy mode only
   timeout: 5000,                           // optional, ms (default: 5000)
   debug: false,                            // optional (default: false)
   tlsRejectUnauthorized: true,             // optional (default: true)

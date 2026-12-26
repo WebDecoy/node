@@ -259,3 +259,25 @@ describe('one answer to "does this adapter block"', () => {
     expect(offenders).toEqual([]);
   });
 });
+
+describe('one answer to "which TLS fingerprint is the client\'s"', () => {
+  it('reads the platform fingerprint only in client-tls.ts', () => {
+    // Read anywhere else, the header is a value the client chose, and it would
+    // pick whose history its requests join.
+    const offenders = sourceFiles()
+      .filter((f) => !f.endsWith(join('webdecoy', 'src', 'client-tls.ts')))
+      .flatMap((f) => hits(f, /x-vercel-ja4|tlsClientCiphersSha1/));
+    expect(offenders).toEqual([]);
+  });
+
+  it('every place that resolves the client for a report also reads its fingerprint', () => {
+    const missing = sourceFiles()
+      .filter((f) => /const metadata: RequestMetadata = \{/.test(readFileSync(f, 'utf8')))
+      .filter((f) => {
+        const src = readFileSync(f, 'utf8');
+        return (src.match(/const metadata: RequestMetadata = \{/g) ?? []).length !== (src.match(/client_tls: readClientTLS\(/g) ?? []).length;
+      })
+      .map((f) => relative(PACKAGES, f));
+    expect(missing).toEqual([]);
+  });
+});

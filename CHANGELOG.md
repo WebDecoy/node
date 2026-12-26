@@ -7,6 +7,113 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.55.0] - 2026-12-23
+
+### Security
+
+- The Vercel clearance validator accepts a clearance cookie only from the browser that earned it when the cookie carries a browser binding. A mismatch means the visitor is checked again. The binding compares the User-Agent, never the IP address, so a visitor who changes networks or uses a VPN keeps their clearance. Cookies without a binding work as before.
+
+## [0.54.0] - 2026-12-23
+
+### Added
+
+- Call `sdk.challengeReference(decision)` when rendering a scored browser check to connect the page to the challenge reported for that decision.
+
+## [0.53.0] - 2026-12-23
+
+### Added
+
+- `stripeMetadata(decision)` turns a decision into Stripe metadata. Attach it when you create a payment and your Radar rules can act on it, for example `Block if ::webdecoy_decision:: = 'deny'`. It holds no IP address or User-Agent and makes no network call.
+
+## [0.52.0] - 2026-12-23
+
+### Added
+
+- The Vercel clearance validator's challenge page can offer hosted FCaptcha. When a scored browser check needs more proof and the site is connected to hosted FCaptcha, the visitor gets a button to confirm they are human instead of a refusal. If your site sets a Content Security Policy on that page, allow `https://fcaptcha.webdecoy.com` in `script-src` and `connect-src`, and `blob:` in `worker-src`.
+
+## [0.51.2] - 2026-12-22
+
+### Security
+
+- Web Bot Auth verification refuses a signature that covers the same component twice or more than 32 components, and a request with more than 4 such signatures. Repeated components could make one request use far more memory than its size. This applies to the SDK's own check and to the Vercel clearance validator. Real agents send one signature over a few components and are not affected.
+
+## [0.51.1] - 2026-12-22
+
+### Fixed
+
+- `@webdecoy/node/vercel` and `@webdecoy/nextjs/vercel` now pass the platform's `waitUntil` to detection, so a tripwire hit is delivered before the function is frozen. `withWebDecoy`, `createFetchGuard` and the other adapters already did this.
+
+## [0.51.0] - 2026-12-22
+
+### Added
+
+- Reports carry the client's TLS fingerprint on Cloudflare Workers (`request.cf`) and on Vercel (`x-vercel-ja4-digest`), so a client that changes network stays one actor in the dashboard. It only groups requests and never decides a block. The Vercel header is read only when `trustProxy` is `'vercel'`, and not when another CDN sits in front.
+- `trustProxy: 'vercel'` for an app on Vercel with nothing else in front. It finds the client address as `1` does. The `@webdecoy/node/vercel` and `@webdecoy/nextjs/vercel` middleware use it by default.
+
+## [0.50.0] - 2026-12-21
+
+### Added
+
+- A tripwire hit now joins the same actor in the dashboard as the client's other requests. The report carries the request's header names plus its `Accept-Language` and `Accept-Encoding`. No other header value is sent.
+
+## [0.49.0] - 2026-12-21
+
+### Added
+
+- `detection.verdict`: is the request automated, who is it, and what did it do. Branch on those instead of a score. It is absent when a local rule or an outage settled the request. Every existing field stays as it was.
+
+## [0.48.0] - 2026-12-21
+
+### Added
+
+- `decisionPolicy: 'strict'`, for a whole middleware or one `protect()` call. It challenges automation that has not proven who it is, such as curl or a crawler that failed no check but passed none. Use it on login, signup and checkout. The default, `'standard'`, allows programs that did nothing wrong. Verified agents pass in both.
+- `detection.decision_rule` names the one rule behind the decision, and `decision.reason` uses it.
+
+## [0.47.1] - 2026-12-20
+
+### Changed
+
+- The bot registry names 7 more agents (502 in total): QueritBot and Querit-SearchBot (Querit), KyprosaBot, ForestEngine, ChattinglyBot, BizDirectoryBot and SoftwareCompanyGraphBot.
+
+## [0.47.0] - 2026-12-19
+
+### Added
+
+- Browser-check outcomes in Requests. With a site-scoped key, `guard.report(decision, 'challenged', status)` is counted even when the request was not recorded as a detection, and the first response served to a visitor who recently passed a browser check is reported with its HTTP status. Ordinary served visits still send nothing, and reporting pauses on its own when the service cannot accept it.
+
+## [0.46.0] - 2026-12-19
+
+### Added
+
+- The Express, Fastify, Next.js and Hono adapters report what was answered for each recorded detection, with no code change: `blocked` when the adapter refused the request, `served` with the response status when it reached your application. Next.js middleware answers before the page does, so a request it passes on is reported as served without a status.
+
+## [0.45.0] - 2026-12-18
+
+### Added
+
+- `exploitPaths()`: refuses requests for secret files, dumps and debug endpoints, such as `.env` in every variant, `.git`, cloud credential JSON, `docker-compose.yml`, `/actuator` and Vite's `/@fs/`. Path only, decoded at most twice, with `groups`, `exclude`, `action` and `dryRun`. Its patterns match the WordPress plugin's firewall and both are tested against the same vectors.
+- `loginLockout()`: escalating login lockouts (10 minutes, then an hour, then a day) with /24 and /64 network aggregation that needs at least three failing addresses. Report failed and successful logins with `recordFailure(decision.key)` and `recordSuccess(decision.key)`; refused attempts get a 429 with `Retry-After`. In memory by default, or any shared `store` with `get`, `set` and `delete`.
+- `networkOf(ip)`: the /24 or /64 an address belongs to.
+- `attackSignatures()` catches cloud metadata addresses (169.254.169.254, metadata.google.internal, 100.100.100.200) in the path or query, the usual server-side request forgery probe.
+
+## [0.44.0] - 2026-12-18
+
+### Added
+
+- `guard.report()` and `sdk.reportResponse()`: say what your application answered a checked request (`'blocked'`, `'challenged'` or `'served'`, with the HTTP status), and the dashboard shows it beside the detection. The fetch guard reports its own refusals in `enforce` mode. Nothing is sent for a request that was not recorded as a detection, and a report never throws or delays the response.
+
+## [0.43.0] - 2026-12-18
+
+### Added
+
+- `applicationContext` on `guard.check()` and `sdk.protect()`: report the account, action and your own request reference with a request, and see them beside the stored detection in the dashboard. It needs a property-scoped API key and never changes the score or the decision. A context outside the contract is left out and logged as a warning, and the request is still checked.
+
+## [0.42.1] - 2026-12-17
+
+### Changed
+
+- The bot registry is regenerated from the current source: 495 agents, up from 482. New entries include NewsHuntBot, HaloBot (HaloScan), MirendilBot, DVbot (DoubleVerify), GrapescaleBot, wwwdata-bot and TLDWPTechBot. The bundled clearance gate is regenerated.
+
 ## [0.42.0] - 2026-12-16
 
 ### Added

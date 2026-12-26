@@ -12,6 +12,7 @@ import {
   injectHoneytokenLink,
   isInjectableHtml,
   resolveClientIp,
+  readClientTLS,
   normalizeIp,
   shouldSkipPath,
   ruleBlockResponse,
@@ -246,6 +247,14 @@ async function webdecoyPluginImpl(
   fastify.decorateRequest('webdecoyEdge', null as unknown as undefined);
 
   // Add preHandler hook for protection
+  // What was answered: blocked when this plugin replied, served otherwise.
+  const answers = new WeakMap<object, { decision: Parameters<typeof sdk.reportResponse>[0]; refused: boolean }>();
+  fastify.addHook('onResponse', async (req, reply) => {
+    const answer = answers.get(req);
+    if (!answer) return;
+    sdk.reportResponse(answer.decision, answer.refused ? 'blocked' : 'served', { status: reply.statusCode });
+  });
+
   fastify.addHook('preHandler', async (req, reply) => {
     try {
       // Skip protection for certain paths
@@ -267,6 +276,10 @@ async function webdecoyPluginImpl(
         method: req.method,
         path: req.url,
         ip: getIP(req),
+        client_tls: readClientTLS({
+          headers: req.headers as Record<string, string | string[] | undefined>,
+          trustProxy: options.trustProxy,
+        }),
         user_agent: req.headers['user-agent'],
         headers,
         // The query is where injection payloads live, and it is not part of
@@ -282,6 +295,10 @@ async function webdecoyPluginImpl(
         metadata: options.metadata,
         violationReporting: { mode },
       });
+
+      // Kept for the onResponse hook, which says what was answered.
+      const answer = { decision: result, refused: false };
+      answers.set(req, answer);
 
       // Monitor mode: record the verdict, change nothing. Checked before the
       // rule branches so a THROTTLE is an observation too.
@@ -303,6 +320,8 @@ async function webdecoyPluginImpl(
         for (const [name, value] of Object.entries(block.headers)) {
           reply.header(name, value);
         }
+        // Set before sending: the reply can finish, and be reported, inside send().
+        answer.refused = true;
         reply.status(block.status).send(block.body);
         return;
       }
@@ -319,6 +338,7 @@ async function webdecoyPluginImpl(
         req.webdecoyEdge = result.edge;
       } else {
         // Block the request
+        answer.refused = true;
         onBlocked(req, reply, result.detection, result);
       }
     } catch (error) {

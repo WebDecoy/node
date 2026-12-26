@@ -3,6 +3,8 @@
  * Main SDK class for bot detection and protection
  */
 
+import { BrowserCheckReporter } from './browser-check-report';
+import { toWireApplicationContext } from './application-context';
 import { WebDecoyClient, WebDecoyUnavailableError } from './client';
 import { analyzeRequest } from './local-analysis';
 import { RuleEngine } from './rules/rule-engine';
@@ -29,6 +31,7 @@ import {
   WebDecoyConfig,
   RequestMetadata,
   ProtectOptions,
+  ApplicationResponse,
   SDKDetectionResponse,
   SSRFCanary,
   SSRFCanaryOptions,
@@ -59,6 +62,7 @@ function runtimeLabel(): string {
 
 export class WebDecoy {
   private client: WebDecoyClient | null;
+  private readonly browserChecks = new BrowserCheckReporter();
   private config: Omit<
     Required<WebDecoyConfig>,
     'apiKey' | 'rules' | 'webBotAuth' | 'characteristics' | 'decisionCache' | 'logger' | 'tracer' | 'threatScoreThreshold' | 'mode'
@@ -102,6 +106,7 @@ export class WebDecoy {
       apiUrl: config.apiUrl || 'https://in.webdecoy.com',
       enableTLSFingerprinting: config.enableTLSFingerprinting ?? true,
       decisionMode: resolveDecisionMode(config.decisionMode),
+      decisionPolicy: config.decisionPolicy ?? 'standard',
       threatScoreThreshold: config.threatScoreThreshold,
       timeout: config.timeout ?? 5000,
       debug: config.debug ?? false,
@@ -251,6 +256,7 @@ export class WebDecoy {
       headers: metadata.headers,
       query: metadata.query,
       body: metadata.body,
+      clientTLS: metadata.client_tls,
       timestamp: metadata.timestamp || Date.now(),
       // Parsed synchronously and unconditionally: it is two header reads,
       // it needs no network, and a rule that has to check whether the edge
@@ -446,6 +452,56 @@ export class WebDecoy {
   }
 
   /**
+   * Reserve the event ID used when this decision is reported as challenged.
+   * Supply it to the scored page as challengeRef. This neither sends a
+   * report nor changes the verdict. Use the same decision in reportResponse.
+   */
+  challengeReference(decision: Decision): string {
+    return this.browserChecks.reference(decision);
+  }
+
+  /**
+   * Say what your application answered a request `protect()` checked: it
+   * refused it, challenged it, or served it. The verdict is given before the
+   * response exists and your code may overrule it, so only you know. The
+   * dashboard shows it beside the detection.
+   *
+   * Site-scoped integrations also count explicit challenges and the first
+   * served response carrying a recently issued browser-check clearance.
+   * Ordinary served visits produce no extra report. Pass waitUntil on
+   * runtimes that stop after responding.
+   */
+  reportResponse(
+    decision: Decision,
+    response: ApplicationResponse,
+    options: { status?: number; waitUntil?: (delivery: Promise<void>) => void } = {},
+  ): void {
+    if (!this.client) return;
+    if (response !== 'blocked' && response !== 'challenged' && response !== 'served') return;
+    const supplied = options.status;
+    const status = typeof supplied === 'number' && Number.isInteger(supplied) && supplied >= 100 && supplied <= 599 ? supplied : undefined;
+    const reports: Promise<void>[] = [];
+    if (response === 'challenged') {
+      reports.push(this.browserChecks.challenge(this.client, decision, status));
+    } else if (response === 'served' && status !== undefined) {
+      const served = this.browserChecks.served(this.client, decision, status);
+      if (served) reports.push(served);
+    }
+    if (decision.detection.stored) {
+      reports.push(this.client.reportResponse({ detection_id: decision.detection.detection_id, response, status }));
+    }
+    if (!reports.length) return;
+    const delivery = Promise.allSettled(reports).then(() => {});
+    if (options.waitUntil) {
+      try {
+        options.waitUntil(delivery);
+      } catch {
+        // A lifecycle hook failure must not alter the response.
+      }
+    }
+  }
+
+  /**
    * Report a privacy-bounded model-plane tool run. The helper sends only
    * reviewed generic families, counts, and digests; it never sends prompts,
    * arguments, results, credentials, targets, or the raw run ID.
@@ -540,6 +596,8 @@ export class WebDecoy {
     try {
       setAttribute(span, 'webdecoy.cloud.decision_mode', this.config.decisionMode);
       const decision = (await this.decide(metadata, options, span)).withEdge(edge);
+
+      if (this.client) this.browserChecks.observe(decision, metadata.headers);
 
       // Attributes chosen so a trace answers the questions an operator actually
       // asks: what did we decide, which rule decided it, and did this request
@@ -721,10 +779,19 @@ export class WebDecoy {
 
       const unified = this.config.decisionMode === 'unified_v1';
       setAttribute(span, 'webdecoy.cloud.admission', 'cloud');
+      // Context is the application's report about the request. It rides on
+      // the scoring call and is never an input to it. One the service would
+      // refuse is left out, so a bad reference cannot cost the verdict.
+      const applicationContext = options.applicationContext && toWireApplicationContext(options.applicationContext);
+      if (options.applicationContext && !applicationContext) {
+        this.log.warn('Application context left out of the report: it does not meet the contract.');
+      }
       const detection = await this.client.detect({
         request_metadata: metadata,
         local_analysis: localAnalysis,
         ...(unified && { decision_mode: 'unified_v1' }),
+        ...(unified && (options.decisionPolicy ?? this.config.decisionPolicy) === 'strict' && { decision_policy: 'strict' as const }),
+        ...(applicationContext && { application_context: applicationContext }),
       });
 
       // Unified admission already includes confidence gates. An explicitly
@@ -750,7 +817,9 @@ export class WebDecoy {
       const decision = new Decision({
         conclusion,
         reason: allowed ? undefined : unified
-          ? `Unified verdict ${detection.decision} (score ${detection.unified_score}, confidence ${detection.confidence})`
+          ? detection.decision_rule
+            ? `Unified verdict ${detection.decision} by rule ${detection.decision_rule}`
+            : `Unified verdict ${detection.decision} (score ${detection.unified_score}, confidence ${detection.confidence})`
           : `Threat score ${detection.confidence} (threshold ${threshold})`,
         detection,
         id,
