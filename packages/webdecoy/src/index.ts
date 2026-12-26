@@ -39,6 +39,7 @@ export type {
   LocalAnalysis,
   SDKDetectionRequest,
   SDKDetectionResponse,
+  RequestVerdict,
   OffensiveToolFamily,
   OffensiveToolchainObservation,
   FrameworkEvidenceObservation,
@@ -70,6 +71,9 @@ export type {
 export { Decision, newDecisionId } from './decision';
 export type { Conclusion, RuleState, RuleOutcome, DecisionInit } from './decision';
 
+// The decision as Stripe metadata, for Radar rules on a payment.
+export { stripeMetadata } from './stripe-metadata';
+
 // What counts as the same caller. Exported so an application can derive the
 // same key the SDK does — two answers to "who is this" is one too many.
 export { deriveKey, DEFAULT_CHARACTERISTICS } from './characteristics';
@@ -92,6 +96,8 @@ export {
 // derive the address the same way or the two disagree about who the caller is.
 export { resolveClientIp, normalizeIp, ipInCidr, networkOf } from './client-ip';
 export type { TrustedProxies, ResolveClientIpOptions, HeaderSource } from './client-ip';
+export { readClientTLS } from './client-tls';
+export type { ClientTLS, ReadClientTLSOptions } from './client-tls';
 
 // The edge validator's verdict, as the origin sees it. Exported as a
 // value, not only a type: readEdgeVerdict() is how an application that is not

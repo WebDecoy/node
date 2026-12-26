@@ -4,6 +4,7 @@
  */
 
 import type { Rule } from './rules/types';
+import type { ClientTLS } from './client-tls';
 import type { AgentVerifierOptions } from './agent/types';
 import type { Characteristic } from './characteristics';
 import type { DecisionCacheOptions } from './decision-cache';
@@ -341,6 +342,9 @@ export interface RequestMetadata {
   /** TLS connection information */
   tls_info?: TLSInfo;
 
+  /** The client's TLS fingerprint, set by the adapters. See `readClientTLS`. */
+  client_tls?: ClientTLS;
+
   /** Request timestamp (Unix milliseconds) */
   timestamp: number;
 }
@@ -415,6 +419,8 @@ export interface WireApplicationContext {
  */
 export interface SDKDetectionRequest {
   request_metadata: RequestMetadata;
+  /** Moved here from the metadata when the report is sent. */
+  client_tls?: ClientTLS;
   local_analysis: LocalAnalysis;
   /** Application-reported account and action references. Never scored. */
   application_context?: WireApplicationContext;
@@ -459,6 +465,39 @@ export interface FrameworkEvidenceObservation {
 }
 
 /**
+ * What WebDecoy concluded about a request: is it automated, who is it, and what
+ * did it do. The three are independent. A verified crawler can still ask for a
+ * secret file, and an unknown visitor can still behave badly.
+ *
+ * New values may be added, so give every branch a default.
+ */
+export interface RequestVerdict {
+  automation: {
+    /** `unknown` means nothing proves automation, not that this is a person. */
+    value: 'automated' | 'likely_automated' | 'unknown';
+    /** Why, when it is automated or likely to be, such as `declared_agent`. */
+    reason?: string;
+    /** Why it is `unknown`, such as `no_browser_evidence`. */
+    because?: string;
+  };
+  identity: {
+    /** `claimed` is a name nothing has proven. `forged` failed the check. */
+    value: 'verified' | 'claimed' | 'forged' | 'none';
+    /** The agent it says it is, such as `Googlebot`. */
+    agent?: string;
+    /** How it was checked, such as `signature` or `ip_rdns`. */
+    method?: string;
+    /** True when an agent acts for a user under its operator's signature. */
+    delegated?: boolean;
+  };
+  behaviour: {
+    severity: 'none' | 'suspicious' | 'hostile';
+    /** What was found, such as `secret_probe` or `trap_hit`. */
+    findings: string[];
+  };
+}
+
+/**
  * Detection response from the ingest service
  */
 export interface SDKDetectionResponse {
@@ -470,6 +509,12 @@ export interface SDKDetectionResponse {
 
   /** The policy the rule was read in. */
   decision_policy?: DecisionPolicy;
+
+  /**
+   * The three answers behind the decision. Absent when the request was settled
+   * without the service: by a local rule, by the local gate, or in an outage.
+   */
+  verdict?: RequestVerdict;
 
   /** Synchronous ingest score (0–100), before asynchronous enrichment. */
   unified_score?: number;

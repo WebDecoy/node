@@ -506,14 +506,15 @@ export class WebDecoyClient {
  * reads, and the old key is never sent.
  */
 export function toWireDetectionRequest(request: SDKDetectionRequest): SDKDetectionRequest {
-  const metadata = {
-    ...request.request_metadata,
-    headers: reportableHeaders(request.request_metadata.headers ?? {}),
+  const { client_tls, ...reported } = request.request_metadata;
+  const metadata: SDKDetectionRequest['request_metadata'] = {
+    ...reported,
+    headers: reportableHeaders(reported.headers ?? {}),
   };
   const tls = metadata.tls_info;
   if (tls && tls.alpn_protocols !== undefined) {
     const { alpn_protocols, ...rest } = tls;
     metadata.tls_info = { ...rest, alpn: rest.alpn ?? alpn_protocols };
   }
-  return { ...request, request_metadata: metadata };
+  return { ...request, request_metadata: metadata, ...(client_tls && { client_tls }) };
 }

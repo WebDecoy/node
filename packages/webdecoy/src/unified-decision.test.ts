@@ -199,3 +199,16 @@ describe('decisionPolicy', () => {
     expect((await new WebDecoy(options).protect(bot)).reason).toContain('score 55');
   });
 });
+
+it('passes the verdict through, and works with a service that sends none', async () => {
+  const verdict = {
+    automation: { value: 'automated', reason: 'declared_agent' },
+    identity: { value: 'claimed', agent: 'Python-Requests', method: 'claimed' },
+    behaviour: { severity: 'none', findings: [] },
+  } as const;
+  serve({ ...unified('allow'), verdict });
+  expect((await new WebDecoy(options).protect(bot)).detection.verdict).toEqual(verdict);
+  jest.restoreAllMocks();
+  serve(unified('allow'));
+  expect((await new WebDecoy(options).protect(bot)).detection.verdict).toBeUndefined();
+});

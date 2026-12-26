@@ -256,6 +256,7 @@ export class WebDecoy {
       headers: metadata.headers,
       query: metadata.query,
       body: metadata.body,
+      clientTLS: metadata.client_tls,
       timestamp: metadata.timestamp || Date.now(),
       // Parsed synchronously and unconditionally: it is two header reads,
       // it needs no network, and a rule that has to check whether the edge
@@ -448,6 +449,15 @@ export class WebDecoy {
 
   private honeyCredentialFingerprint(tokenId: string, bearer: string): Promise<string> {
     return hmacSha256Hex(this.config.apiKey!, `webdecoy/honey-credential/v1\u0000${tokenId}\u0000${bearer}`);
+  }
+
+  /**
+   * Reserve the event ID used when this decision is reported as challenged.
+   * Supply it to the scored page as challengeRef. This neither sends a
+   * report nor changes the verdict. Use the same decision in reportResponse.
+   */
+  challengeReference(decision: Decision): string {
+    return this.browserChecks.reference(decision);
   }
 
   /**
