@@ -5,7 +5,7 @@ Compare an ordinary request with a controlled decoy request. The route reads the
 From this directory, install the pinned packages and start the Next.js development server on loopback:
 
 ```sh
-npm install --prefix . --no-save next@15.5.31 react@19.3.1 react-dom@19.3.1 @webdecoy/nextjs@0.42.0 @webdecoy/node@0.42.0
+npm install --prefix . --no-save next@15.5.31 react@19.3.1 react-dom@19.3.1 @webdecoy/nextjs@0.55.0 @webdecoy/node@0.55.0
 ./node_modules/.bin/next dev --hostname 127.0.0.1
 ```
 
