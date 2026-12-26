@@ -14,6 +14,7 @@ import {
   injectHoneytokenLink,
   isInjectableHtml,
   resolveClientIp,
+  readClientTLS,
   normalizeIp,
   shouldSkipPath,
   ruleBlockResponse,
@@ -59,7 +60,7 @@ export interface WebDecoyMiddlewareOptions extends ProtectOptions {
    * Leave this unset and Express decides: `req.ip` already honours the app's own
    * `trust proxy` setting, which defaults to the socket address. Set it to
    * override that for WebDecoy alone — a number of trusted hops, `'cloudflare'`,
-   * `'railway'`, or CIDRs of your proxies.
+   * `'railway'`, `'vercel'`, or CIDRs of your proxies.
    *
    * THIS CHANGED IN 0.12.0, and it is a behaviour change worth reading.
    *
@@ -224,6 +225,7 @@ export function webdecoy(
         method: req.method,
         path: req.path,
         ip: getIP(req),
+        client_tls: readClientTLS({ headers: req.headers, trustProxy: config.trustProxy }),
         user_agent: req.headers['user-agent'],
         headers: req.headers as Record<string, string>,
         // `req.path` excludes the query, which is where injection payloads

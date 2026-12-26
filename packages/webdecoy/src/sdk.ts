@@ -106,6 +106,7 @@ export class WebDecoy {
       apiUrl: config.apiUrl || 'https://in.webdecoy.com',
       enableTLSFingerprinting: config.enableTLSFingerprinting ?? true,
       decisionMode: resolveDecisionMode(config.decisionMode),
+      decisionPolicy: config.decisionPolicy ?? 'standard',
       threatScoreThreshold: config.threatScoreThreshold,
       timeout: config.timeout ?? 5000,
       debug: config.debug ?? false,
@@ -255,6 +256,7 @@ export class WebDecoy {
       headers: metadata.headers,
       query: metadata.query,
       body: metadata.body,
+      clientTLS: metadata.client_tls,
       timestamp: metadata.timestamp || Date.now(),
       // Parsed synchronously and unconditionally: it is two header reads,
       // it needs no network, and a rule that has to check whether the edge
@@ -447,6 +449,15 @@ export class WebDecoy {
 
   private honeyCredentialFingerprint(tokenId: string, bearer: string): Promise<string> {
     return hmacSha256Hex(this.config.apiKey!, `webdecoy/honey-credential/v1\u0000${tokenId}\u0000${bearer}`);
+  }
+
+  /**
+   * Reserve the event ID used when this decision is reported as challenged.
+   * Supply it to the scored page as challengeRef. This neither sends a
+   * report nor changes the verdict. Use the same decision in reportResponse.
+   */
+  challengeReference(decision: Decision): string {
+    return this.browserChecks.reference(decision);
   }
 
   /**
@@ -779,6 +790,7 @@ export class WebDecoy {
         request_metadata: metadata,
         local_analysis: localAnalysis,
         ...(unified && { decision_mode: 'unified_v1' }),
+        ...(unified && (options.decisionPolicy ?? this.config.decisionPolicy) === 'strict' && { decision_policy: 'strict' as const }),
         ...(applicationContext && { application_context: applicationContext }),
       });
 
@@ -805,7 +817,9 @@ export class WebDecoy {
       const decision = new Decision({
         conclusion,
         reason: allowed ? undefined : unified
-          ? `Unified verdict ${detection.decision} (score ${detection.unified_score}, confidence ${detection.confidence})`
+          ? detection.decision_rule
+            ? `Unified verdict ${detection.decision} by rule ${detection.decision_rule}`
+            : `Unified verdict ${detection.decision} (score ${detection.unified_score}, confidence ${detection.confidence})`
           : `Threat score ${detection.confidence} (threshold ${threshold})`,
         detection,
         id,

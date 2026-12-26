@@ -66,7 +66,7 @@ export type { DetectAndGateOptions } from '@webdecoy/node';
 export function createVercelMiddleware(
   options: DetectAndGateOptions = {}
 ): (req: NextRequest, event?: NextFetchEvent) => Promise<Response> {
-  const decide = createDetectAndGate(options);
+  const decide = createDetectAndGate({ ...options, trustProxy: options.trustProxy ?? 'vercel' });
   return async (req, event) => {
     try {
       const { outcome } = await decide(req, {

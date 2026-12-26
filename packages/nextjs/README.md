@@ -117,7 +117,7 @@ export default withWebDecoy({
 |---|---|---|
 | `mode` | `'monitor'` | `'monitor'` records and serves every request; `'enforce'` blocks. |
 | `skipPaths` | none | Paths to skip, as strings or regular expressions. |
-| `trustProxy` | `1` | How much of `X-Forwarded-For` to believe: a hop count, `'cloudflare'`, `'railway'`, or your proxies' CIDRs. `1` is right on Vercel. |
+| `trustProxy` | `1` | How much of `X-Forwarded-For` to believe: a hop count, `'cloudflare'`, `'railway'`, `'vercel'`, or your proxies' CIDRs. On Vercel, `'vercel'` also keeps a client that changes network together. |
 | `getIP` | derived from `trustProxy` | `(req) => string`. Overrides `trustProxy`. |
 | `onBlocked` | `403` JSON | `(req, detection, decision) => NextResponse`. Enforce mode, server-score blocks. |
 | `onError` | log and continue | `(req, error) => NextResponse \| null`. The middleware fails open. |
@@ -168,7 +168,6 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
 
 export default withBotProtection(handler, {
   apiKey: process.env.WEBDECOY_API_KEY,
-  blockThreshold: 80, // default
 });
 ```
 
