@@ -5,7 +5,7 @@ Compare an ordinary request with a controlled decoy request in monitor mode. `ap
 With Node.js 20 or newer, run these commands from this directory:
 
 ```sh
-npm install --prefix . --no-save fastify@5.12.10 @webdecoy/fastify@0.41.0 @webdecoy/node@0.41.0
+npm install --prefix . --no-save fastify@5.12.10 @webdecoy/fastify@0.55.0 @webdecoy/node@0.55.0
 node server.mjs
 ```
 
