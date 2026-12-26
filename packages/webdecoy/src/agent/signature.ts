@@ -178,7 +178,7 @@ export async function verifyWebBotAuth(
       continue;
     }
 
-    let ok = false;
+    let ok: boolean;
     try {
       ok = await crypto.subtle.verify(
         key.verifyParams,
