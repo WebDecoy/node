@@ -192,11 +192,15 @@ export class WebDecoyClient {
       );
     } catch (error) {
       if (error instanceof Error && (error.name === 'AbortError' || error.name === 'TimeoutError')) {
-        throw new Error('Request timeout. The Web Decoy service did not respond in time.');
+        throw new Error('Request timeout. The Web Decoy service did not respond in time.', {
+          cause: error,
+        });
       }
       if (error instanceof TypeError) {
         // fetch signals DNS/connection failures as TypeError
-        throw new Error('Unable to connect to Web Decoy service. Please check your network.');
+        throw new Error('Unable to connect to Web Decoy service. Please check your network.', {
+          cause: error,
+        });
       }
       throw error;
     }
