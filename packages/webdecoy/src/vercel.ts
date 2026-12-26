@@ -101,7 +101,7 @@ export function clearanceMiddleware(
 export function createVercelMiddleware(
   options: DetectAndGateOptions = {}
 ): (request: Request, context?: ClearanceContext) => Promise<Response | undefined> {
-  const decide = createDetectAndGate(options);
+  const decide = createDetectAndGate({ ...options, trustProxy: options.trustProxy ?? 'vercel' });
   return async (request, context) => {
     try {
       return toMiddlewareResponse((await decide(request, context)).outcome);

@@ -92,6 +92,15 @@ const SIGNATURES: readonly Signature[] = [
   },
   { id: 'traversal_etc', label: 'Sensitive file path', test: /\/etc\/(?:passwd|shadow)\b/i },
 
+  // --- Server-side request forgery ------------------------------------------
+  {
+    id: 'cloud_metadata',
+    label: 'Cloud metadata address',
+    // Instance credentials live here on AWS, GCP, Azure and Alibaba Cloud. No
+    // application takes one of these as a parameter for an innocent reason.
+    test: /169\.254\.169\.254|metadata\.google\.internal|100\.100\.100\.200|\[fd00:ec2::254\]/i,
+  },
+
   // --- Command injection ---------------------------------------------------
   {
     id: 'cmdi_shell',

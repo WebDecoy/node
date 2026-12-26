@@ -1,5 +1,6 @@
 import { RuleEngine } from './rule-engine';
 import type { Rule, RuleContext, RuleResult } from './types';
+import { reportableHeaders } from '../report-headers';
 
 /** A stub rule that always returns a fixed result. */
 function fixedRule(result: RuleResult): Rule {
@@ -15,6 +16,39 @@ function ctx(cookie?: string): RuleContext {
     timestamp: 1_700_000_000_000,
   };
 }
+
+describe('RuleEngine client signals', () => {
+  const headers = {
+    'User-Agent': 'curl/8',
+    'Accept-Language': 'en-US',
+    'accept-encoding': 'gzip',
+    'x-forwarded-for': '203.0.113.5',
+    cookie: 'session=private',
+    authorization: 'Bearer private',
+  };
+  const run = (rule: string) =>
+    new RuleEngine([fixedRule({ action: 'DENY', rule, reason: 'x' })]).evaluate({ ...ctx(), headers })
+      .violations[0];
+
+  it('sends header names and two values on a tripwire, and no other value', () => {
+    const violation = run('tripwire');
+    expect(violation.cs).toEqual({
+      hn: ['accept-encoding', 'accept-language', 'authorization', 'cookie', 'user-agent', 'x-forwarded-for'],
+      al: 'en-US',
+      ae: 'gzip',
+    });
+    expect(JSON.stringify(violation)).not.toContain('private');
+  });
+
+  it('names the same headers an ordinary report names', () => {
+    const reported = Object.keys(reportableHeaders(headers)).map((name) => name.toLowerCase());
+    expect(run('tripwire').cs?.hn).toEqual(reported.sort());
+  });
+
+  it('sends nothing about the client for other rules', () => {
+    expect(run('filter').cs).toBeUndefined();
+  });
+});
 
 describe('RuleEngine clearance forwarding', () => {
   it('attaches the wd_clearance token to a tripwire violation', () => {

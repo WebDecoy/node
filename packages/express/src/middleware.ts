@@ -14,6 +14,7 @@ import {
   injectHoneytokenLink,
   isInjectableHtml,
   resolveClientIp,
+  readClientTLS,
   normalizeIp,
   shouldSkipPath,
   ruleBlockResponse,
@@ -59,7 +60,7 @@ export interface WebDecoyMiddlewareOptions extends ProtectOptions {
    * Leave this unset and Express decides: `req.ip` already honours the app's own
    * `trust proxy` setting, which defaults to the socket address. Set it to
    * override that for WebDecoy alone — a number of trusted hops, `'cloudflare'`,
-   * `'railway'`, or CIDRs of your proxies.
+   * `'railway'`, `'vercel'`, or CIDRs of your proxies.
    *
    * THIS CHANGED IN 0.12.0, and it is a behaviour change worth reading.
    *
@@ -224,6 +225,7 @@ export function webdecoy(
         method: req.method,
         path: req.path,
         ip: getIP(req),
+        client_tls: readClientTLS({ headers: req.headers, trustProxy: config.trustProxy }),
         user_agent: req.headers['user-agent'],
         headers: req.headers as Record<string, string>,
         // `req.path` excludes the query, which is where injection payloads
@@ -311,6 +313,17 @@ export function webdecoy(
         };
       }
 
+      // Say what was answered once the response is out: served when the
+      // request was passed on to the application, blocked otherwise.
+      let passedOn = false;
+      const proceed = ((err?: unknown) => {
+        passedOn = true;
+        next(err as Parameters<NextFunction>[0]);
+      }) as NextFunction;
+      res.once('finish', () => {
+        sdk.reportResponse(result, passedOn ? 'served' : 'blocked', { status: res.statusCode });
+      });
+
       // Monitor mode: the verdict is recorded and reported, and the request is
       // served exactly as it would have been.
       //
@@ -328,7 +341,7 @@ export function webdecoy(
         req.webdecoyDecision = result;
         (req as any).webdecoyEdge = result.edge;
         (req as any).webdecoyWouldBlock = !result.allowed;
-        return next();
+        return proceed();
       }
 
       // A rule refusal answers with the shape every adapter uses; only the
@@ -356,10 +369,10 @@ export function webdecoy(
         // `present: false` tells it the edge was never in front of this request —
         // which is no information, not a clean bill of health.
         (req as any).webdecoyEdge = result.edge;
-        return next();
+        return proceed();
       } else {
         // Block the request
-        return onBlocked(req, res, result.detection, next, result);
+        return onBlocked(req, res, result.detection, proceed, result);
       }
     } catch (error) {
       onError(req, res, error as Error);

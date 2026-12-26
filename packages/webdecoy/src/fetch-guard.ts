@@ -20,11 +20,12 @@
  */
 
 import { WebDecoy } from './sdk';
-import type { WebDecoyConfig, RequestMetadata, ProtectOptions } from './types';
+import type { ApplicationContext, ApplicationResponse, WebDecoyConfig, RequestMetadata, ProtectOptions } from './types';
 import { resolveEnforcementMode } from './types';
 import type { Decision } from './decision';
 import { resolveClientIp, normalizeIp } from './client-ip';
 import type { TrustedProxies } from './client-ip';
+import { readClientTLS } from './client-tls';
 import { injectHoneytokenLink, isInjectableHtml } from './rules';
 import { shouldSkipPath, ruleBlockResponse, armSiteHoneytoken } from './adapter-core';
 
@@ -78,11 +79,24 @@ export interface GuardLifecycle {
    * drop the report.
    */
   waitUntil?: (delivery: Promise<void>) => void;
+  /**
+   * What your application knows about this request: account, action and your
+   * own request reference. Resolve it from your verified session before
+   * calling `check`. Needs a property-scoped API key.
+   */
+  applicationContext?: ApplicationContext;
 }
 
 export interface FetchGuard {
   /** Evaluate one request. */
   check(request: Request, peer?: string, lifecycle?: GuardLifecycle): Promise<GuardOutcome>;
+  /**
+   * Say what your application answered a checked request, when it was not the
+   * guard's own refusal: `'served'`, `'challenged'` or `'blocked'`, with the
+   * HTTP status. The guard reports its own refusals itself. See
+   * `WebDecoy.reportResponse`.
+   */
+  report(decision: Decision, response: ApplicationResponse, status?: number, lifecycle?: GuardLifecycle): void;
   /**
    * Rewrite an HTML response to carry the honeytoken link. Returns the response
    * unchanged when there is no token yet, or the body is not injectable HTML.
@@ -176,6 +190,7 @@ export function createFetchGuard(options: FetchGuardOptions = {}): FetchGuard {
         method: request.method,
         path: url.pathname,
         ip: resolveIP(request, peer),
+        client_tls: readClientTLS({ headers: request.headers, trustProxy: options.trustProxy, request }),
         user_agent: request.headers.get('user-agent') ?? undefined,
         headers,
         query: url.search ? url.search.slice(1) : undefined,
@@ -187,13 +202,21 @@ export function createFetchGuard(options: FetchGuardOptions = {}): FetchGuard {
         skipLocalAnalysis: options.skipLocalAnalysis,
         metadata: options.metadata,
         violationReporting: { mode, waitUntil: lifecycle?.waitUntil },
+        applicationContext: lifecycle?.applicationContext,
       });
 
       // Monitor mode records the verdict and serves the request anyway. The
       // decision is still returned, so an application can log or meter it.
       if (decision.allowed || mode !== 'enforce') return { decision };
 
-      return { decision, response: await onBlocked(request, decision) };
+      // The guard's own refusal is the one response it knows for certain.
+      const response = await onBlocked(request, decision);
+      sdk.reportResponse(decision, 'blocked', { status: response.status, waitUntil: lifecycle?.waitUntil });
+      return { decision, response };
+    },
+
+    report(decision: Decision, response: ApplicationResponse, status?: number, lifecycle?: GuardLifecycle): void {
+      sdk.reportResponse(decision, response, { status, waitUntil: lifecycle?.waitUntil });
     },
 
     async decorate(response: Response): Promise<Response> {

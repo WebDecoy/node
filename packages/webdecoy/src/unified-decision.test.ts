@@ -166,3 +166,49 @@ it.each([['monitor', undefined], ['enforce', 403]] as const)(
     expect(response?.status).toBe(status);
   },
 );
+
+describe('decisionPolicy', () => {
+  const sent = (fetch: ReturnType<typeof serve>, i = 0) => JSON.parse(fetch.mock.calls[i][1]?.body as string);
+
+  it('sends strict only when asked, and lets one request override the config', async () => {
+    const fetch = serve(unified('allow'));
+    await new WebDecoy(options).protect(bot);
+    expect(sent(fetch)).not.toHaveProperty('decision_policy');
+    const strict = new WebDecoy({ ...options, decisionPolicy: 'strict' });
+    await strict.protect(bot);
+    expect(sent(fetch, 1).decision_policy).toBe('strict');
+    await strict.protect(bot, { decisionPolicy: 'standard' });
+    expect(sent(fetch, 2)).not.toHaveProperty('decision_policy');
+    await new WebDecoy(options).protect(bot, { decisionPolicy: 'strict' });
+    expect(sent(fetch, 3).decision_policy).toBe('strict');
+  });
+
+  it('does not send it in legacy mode', async () => {
+    const fetch = serve({ ...unified('allow'), decision_mode: undefined });
+    await new WebDecoy({ ...options, decisionMode: 'legacy', decisionPolicy: 'strict' }).protect(bot);
+    expect(sent(fetch)).not.toHaveProperty('decision_policy');
+  });
+
+  it('names the rule in the reason, and still works with a service that sends none', async () => {
+    serve({ ...unified('challenge'), decision_rule: 'declared_automation', decision_policy: 'strict' });
+    const ruled = await new WebDecoy(options).protect(bot);
+    expect(ruled.conclusion).toBe('CHALLENGE');
+    expect(ruled.reason).toBe('Unified verdict challenge by rule declared_automation');
+    jest.restoreAllMocks();
+    serve(unified('challenge'));
+    expect((await new WebDecoy(options).protect(bot)).reason).toContain('score 55');
+  });
+});
+
+it('passes the verdict through, and works with a service that sends none', async () => {
+  const verdict = {
+    automation: { value: 'automated', reason: 'declared_agent' },
+    identity: { value: 'claimed', agent: 'Python-Requests', method: 'claimed' },
+    behaviour: { severity: 'none', findings: [] },
+  } as const;
+  serve({ ...unified('allow'), verdict });
+  expect((await new WebDecoy(options).protect(bot)).detection.verdict).toEqual(verdict);
+  jest.restoreAllMocks();
+  serve(unified('allow'));
+  expect((await new WebDecoy(options).protect(bot)).detection.verdict).toBeUndefined();
+});

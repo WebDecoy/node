@@ -84,6 +84,13 @@ All local, all keyless unless noted. First DENY or THROTTLE wins.
   impersonation of known agents.
 - `attackSignatures({ inspect?, exclude? })` — a small curated set of injection
   payloads. Not a WAF, and should not be described as one.
+- `exploitPaths({ groups?, exclude?, dryRun? })` — secret-file and exploit-path
+  probes (`.env` variants, `.git`, credential JSON, `/actuator`, `/@fs/`). Path
+  only. Put `tripwire()` before it.
+- `loginLockout({ paths? })` — escalating login lockouts (10 min, 1 h, 1 day)
+  with /24 and /64 aggregation. The app must call
+  `recordFailure(decision.key)` / `recordSuccess(decision.key)` from its login
+  handler. In memory unless given a shared `store`.
 - `filter({ expression })` — expression language over IP reputation and geo.
   **Requires an API key** for enrichment.
 - `honeytoken()` / `siteHoneytoken()` — the hidden decoy link a tripwire guards.
@@ -121,6 +128,11 @@ d.id                    // 'dec_…'
 The same object is on `req.webdecoyDecision` (Express, Fastify, Next.js) and
 `c.get('webdecoyDecision')` (Hono), in monitor mode too. `req.webdecoy` is the
 older, narrower detection response.
+
+`stripeMetadata(d)` turns it into Stripe metadata (`webdecoy_decision`,
+`webdecoy_identity`, ...). Spread it into `metadata` on
+`stripe.paymentIntents.create()`, or `payment_intent_data.metadata` on a Checkout
+Session, and write Radar rules such as `Block if ::webdecoy_decision:: = 'deny'`.
 
 ## Things to get right
 

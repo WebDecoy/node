@@ -11,6 +11,8 @@
  * exactly as before.
  */
 
+import type { ClientHeaderSignals } from './rules/types';
+
 /**
  * Header names whose values are credentials. A substring pattern rather than a
  * list, so names nobody listed (`x-hasura-admin-secret`, `x-vault-token`) are
@@ -38,6 +40,25 @@ export function reportableHeaders(headers: Record<string, string>): Record<strin
     out[name] = name.toLowerCase() === 'cookie' ? clearanceCookieOnly(value) : '';
   }
   return out;
+}
+
+/**
+ * The header names of a request, with the two values WebDecoy groups clients
+ * by. Every name is kept, proxy headers included, because an ordinary report
+ * sends every name too: leaving some out here would make one client look like
+ * two.
+ */
+export function clientHeaderSignals(headers: Record<string, string>): ClientHeaderSignals {
+  const values = new Map<string, string>();
+  for (const [name, value] of Object.entries(headers)) {
+    values.set(name.trim().toLowerCase(), String(value ?? ''));
+  }
+  values.delete('');
+  return {
+    hn: [...values.keys()].sort(),
+    al: values.get('accept-language') ?? '',
+    ae: values.get('accept-encoding') ?? '',
+  };
 }
 
 function clearanceCookieOnly(cookie: string): string {

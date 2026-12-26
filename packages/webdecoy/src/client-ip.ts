@@ -45,11 +45,16 @@
  *   `<client>, <edge>`, so the client is two entries from the right. The
  *   common guess of `1` names Railway's edge for every visitor. With a CDN in
  *   front of Railway, configure for the CDN instead (`'cloudflare'`).
+ * - `'vercel'` — the app runs on Vercel with nothing else in front. Vercel
+ *   writes `X-Forwarded-For` itself, so the client is the last entry, as with
+ *   `1`. It also lets the SDK read the TLS fingerprint Vercel adds, which keeps
+ *   a client that changes network together. With a CDN in front of Vercel,
+ *   configure for the CDN instead.
  * - `string[]` — CIDRs (or bare addresses) of the proxies you run. The chain is
  *   walked right to left and the first address that isn't one of yours is the
  *   client. Use this when the depth varies.
  */
-export type TrustedProxies = false | number | 'cloudflare' | 'railway' | string[];
+export type TrustedProxies = false | number | 'cloudflare' | 'railway' | 'vercel' | string[];
 
 /** Headers as either a Node-style bag or a WHATWG `Headers`. */
 export type HeaderSource =
@@ -218,7 +223,24 @@ export function ipInCidr(ip: string, cidr: string): boolean {
   return true;
 }
 
-function readHeader(headers: HeaderSource, name: string): string | undefined {
+/**
+ * The network an address belongs to for aggregation: `/24` for IPv4, `/64` for
+ * IPv6, with IPv4-mapped IPv6 counted as IPv4. Null for anything that is not an
+ * address.
+ */
+export function networkOf(raw: string | undefined | null): string | null {
+  const ip = normalizeIp(raw);
+  if (!ip) return null;
+  const v4 = ipv4ToBytes(ip);
+  if (v4) return `${v4[0]}.${v4[1]}.${v4[2]}.0/24`;
+  const v6 = ipv6ToBytes(ip);
+  if (!v6) return null;
+  const groups: string[] = [];
+  for (let i = 0; i < 8; i += 2) groups.push(((v6[i] << 8) | v6[i + 1]).toString(16));
+  return `${groups.join(':')}::/64`;
+}
+
+export function readHeader(headers: HeaderSource, name: string): string | undefined {
   if (typeof (headers as { get?: unknown }).get === 'function') {
     return (headers as { get(n: string): string | null }).get(name) ?? undefined;
   }
@@ -269,6 +291,11 @@ export function resolveClientIp(options: ResolveClientIpOptions): string | undef
   // `<client>, <edge>`, which is two trusted hops under the counting model.
   if (trustProxy === 'railway') {
     return resolveClientIp({ headers, peer: options.peer, trustProxy: 2 });
+  }
+
+  // Vercel overwrites the chain with the address it saw: one trusted hop.
+  if (trustProxy === 'vercel') {
+    return resolveClientIp({ headers, peer: options.peer, trustProxy: 1 });
   }
 
   const chain = forwardedChain(headers);
