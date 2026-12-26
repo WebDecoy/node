@@ -12,6 +12,7 @@ import {
   injectHoneytokenLink,
   isInjectableHtml,
   resolveClientIp,
+  readClientTLS,
   normalizeIp,
   shouldSkipPath,
   ruleBlockResponse,
@@ -275,6 +276,10 @@ async function webdecoyPluginImpl(
         method: req.method,
         path: req.url,
         ip: getIP(req),
+        client_tls: readClientTLS({
+          headers: req.headers as Record<string, string | string[] | undefined>,
+          trustProxy: options.trustProxy,
+        }),
         user_agent: req.headers['user-agent'],
         headers,
         // The query is where injection payloads live, and it is not part of

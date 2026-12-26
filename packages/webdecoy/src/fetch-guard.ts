@@ -25,6 +25,7 @@ import { resolveEnforcementMode } from './types';
 import type { Decision } from './decision';
 import { resolveClientIp, normalizeIp } from './client-ip';
 import type { TrustedProxies } from './client-ip';
+import { readClientTLS } from './client-tls';
 import { injectHoneytokenLink, isInjectableHtml } from './rules';
 import { shouldSkipPath, ruleBlockResponse, armSiteHoneytoken } from './adapter-core';
 
@@ -189,6 +190,7 @@ export function createFetchGuard(options: FetchGuardOptions = {}): FetchGuard {
         method: request.method,
         path: url.pathname,
         ip: resolveIP(request, peer),
+        client_tls: readClientTLS({ headers: request.headers, trustProxy: options.trustProxy, request }),
         user_agent: request.headers.get('user-agent') ?? undefined,
         headers,
         query: url.search ? url.search.slice(1) : undefined,

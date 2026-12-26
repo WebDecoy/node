@@ -38,13 +38,20 @@ export class BrowserCheckReporter {
     }
   }
 
-  async challenge(client: WebDecoyClient, decision: Decision, status: number | undefined): Promise<void> {
-    if (Date.now() < this.pausedUntil) return;
+  // Reserve one opaque reference per checked request. Rendering a page is
+  // independent of reporting what the application actually returned.
+  reference(decision: Decision): string {
     let id = this.challenges.get(decision);
     if (!id) {
       id = crypto.randomUUID();
       this.challenges.set(decision, id);
     }
+    return id;
+  }
+
+  async challenge(client: WebDecoyClient, decision: Decision, status: number | undefined): Promise<void> {
+    if (Date.now() < this.pausedUntil) return;
+    const id = this.reference(decision);
     this.answered(await client.reportBrowserCheck({ outcome: 'challenged', event_id: id, conclusion: decision.conclusion, status }));
   }
 

@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server';
+import type { NextFetchEvent } from 'next/server';
 import middleware, { createVercelMiddleware } from './vercel';
 import { getEdgeVerdict } from './edge-verdict';
 
@@ -85,6 +86,16 @@ describe('@webdecoy/nextjs/vercel', () => {
     // Neither verdict is sent back to the visitor.
     expect(res.headers.get('x-wd-clearance')).toBeNull();
     expect(res.headers.get('x-webdecoy-would-block')).toBeNull();
+  });
+
+  it('hands a tripwire report to the event, so it is sent before the function freezes', async () => {
+    process.env.WEBDECOY_API_KEY = ENV.WEBDECOY_API_KEY;
+    const pending: Promise<unknown>[] = [];
+    const event = { waitUntil: (p: Promise<unknown>) => void pending.push(p) } as unknown as NextFetchEvent;
+    await middleware(new NextRequest(`${site()}/.env`, { headers: { 'user-agent': 'curl/8.7.1' } }), event);
+    expect(pending.length).toBeGreaterThan(0);
+    await Promise.all(pending);
+    expect(calls.filter((u) => u.includes('/api/v1/sdk/violations/batch'))).toHaveLength(1);
   });
 
   it('fails open and never throws with no environment at all', async () => {

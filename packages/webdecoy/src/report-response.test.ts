@@ -83,6 +83,23 @@ describe('reporting what the application answered', () => {
     expect(reports.map((r) => r.body)).toContainEqual({ outcome: 'challenged', event_id: expect.any(String), conclusion: 'ALLOW', status: 403 });
   });
 
+  it('joins the rendered challenge to its report, independent of verdict storage', async () => {
+    const reports = service(verdict('allow', false));
+    const guard = guardFor('enforce');
+    const { decision } = await guard.check(request());
+    const second = await guard.check(request());
+    const ref = guard.sdk.challengeReference(decision);
+    expect(ref).toMatch(/^[a-f0-9-]{36}$/);
+    expect(guard.sdk.challengeReference(decision)).toBe(ref);
+    expect(guard.sdk.challengeReference(second.decision)).not.toBe(ref);
+    expect(reports).toHaveLength(0);
+    const held: Promise<void>[] = [];
+    guard.report(decision, 'challenged', 403, { waitUntil: p => held.push(p) });
+    await Promise.all(held);
+    expect(reports).toHaveLength(1);
+    expect(reports[0].body).toMatchObject({ outcome: 'challenged', event_id: ref });
+  });
+
   it('reports an explicit challenge on an unstored verdict and counts retries with one id', async () => {
     const reports = service(verdict('allow', false));
     const guard = guardFor('enforce');

@@ -129,6 +129,11 @@ The same object is on `req.webdecoyDecision` (Express, Fastify, Next.js) and
 `c.get('webdecoyDecision')` (Hono), in monitor mode too. `req.webdecoy` is the
 older, narrower detection response.
 
+`stripeMetadata(d)` turns it into Stripe metadata (`webdecoy_decision`,
+`webdecoy_identity`, ...). Spread it into `metadata` on
+`stripe.paymentIntents.create()`, or `payment_intent_data.metadata` on a Checkout
+Session, and write Radar rules such as `Block if ::webdecoy_decision:: = 'deny'`.
+
 ## Things to get right
 
 - **Default to `mode: 'monitor'`.** Do not enable enforce on a first install.
