@@ -799,6 +799,8 @@ request path down is worse than none.
 
 See [examples](./examples) for complete working setups — e.g. [express-basic](./examples/express-basic).
 
+Small examples that run locally without an API key: [Express](./examples/express), [Fastify](./examples/fastify), [Next.js](./examples/nextjs) and [Hono](./examples/hono).
+
 The [Astro SSR and Fastify playground](./playgrounds/astro-fastify) shows which requests reach the Node origin and how to verify monitor-mode decisions locally.
 
 ## FAQ
