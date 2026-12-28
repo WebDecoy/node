@@ -28,7 +28,7 @@ export function analyzeLies(lie?: LieDetectionInfo): Detection[] {
       category: 'stealth',
       score,
       confidence: 0.9,
-      reason: `Native function(s) patched to hide automation: ${count} function(s)`,
+      reason: 'Native browser functions were modified',
       details: { patched, patchedCount: count },
     },
   ];
