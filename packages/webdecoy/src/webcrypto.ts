@@ -44,7 +44,9 @@ export function randomHex(bytes: number): string {
 
 /** Constant-time string comparison. */
 export function timingSafeEqualStr(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length || a.length > 4096) {
+    return false;
+  }
   let diff = 0;
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return diff === 0;
@@ -60,11 +62,12 @@ export function base64urlEncode(data: string): string {
 
 /** base64url → UTF-8 string. Throws on invalid input. */
 export function base64urlDecode(data: string): string {
+  // Clearance and captcha tokens are small. Reject oversized input before allocating.
+  if (typeof data !== 'string' || data.length > 65536) throw new Error('invalid_token');
   const b64 = data.replace(/-/g, '+').replace(/_/g, '/');
   const padded = b64 + '='.repeat((4 - (b64.length % 4)) % 4);
   const binary = atob(padded);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
   return new TextDecoder().decode(bytes);
 }
 

@@ -29,6 +29,7 @@
  * store with expiry, such as Redis) when you run more than one.
  */
 
+import { stripTrailingSlashes } from '../path-utils';
 import { networkOf } from '../client-ip';
 import type { Rule, RuleContext, RuleResult } from './types';
 
@@ -145,7 +146,7 @@ export class LoginLockoutRule implements Rule {
   private readonly now: () => number;
 
   constructor(config: LoginLockoutConfig = {}) {
-    this.paths = config.paths ? config.paths.map((p) => p.replace(/\/+$/, '') || '/') : null;
+    this.paths = config.paths ? config.paths.map((p) => stripTrailingSlashes(p) || '/') : null;
     this.methods = new Set((config.methods ?? ['POST']).map((m) => m.toUpperCase()));
     this.maxFailures = Math.max(1, Math.floor(config.maxFailures ?? 5));
     this.windowMs = Math.max(1, config.windowSeconds ?? 900) * 1000;
@@ -164,7 +165,7 @@ export class LoginLockoutRule implements Rule {
   applies(context: Pick<RuleContext, 'path' | 'method'>): boolean {
     if (!this.methods.has((context.method ?? '').toUpperCase())) return false;
     if (!this.paths) return true;
-    const path = (context.path ?? '').split('?')[0].replace(/\/+$/, '') || '/';
+    const path = stripTrailingSlashes((context.path ?? '').split('?')[0]) || '/';
     return this.paths.some((p) => path === p || path.startsWith(p === '/' ? '/' : p + '/'));
   }
 

@@ -41,5 +41,4 @@ export const AUTOMATION_UA_PATTERNS: RegExp[] = [
   /nightwatch/i,
   /zombie/i,
   /electron/i,
-  /chromium.*headless/i,
 ];

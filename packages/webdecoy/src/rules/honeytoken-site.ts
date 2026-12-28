@@ -30,6 +30,7 @@
  * that own the response inject it themselves.
  */
 
+import { stripTrailingSlashes } from '../path-utils';
 import { hmacSha256Hex } from '../webcrypto';
 
 /** Base path for honeytoken tripwires. Mirrors the WordPress plugin. */
@@ -158,7 +159,7 @@ function propsFor(path: string, text: string): HoneytokenLinkProps {
 export async function siteHoneytoken(
   options: SiteHoneytokenOptions,
 ): Promise<SiteHoneytoken> {
-  const base = (options.basePath ?? HONEYTOKEN_BASE_PATH).replace(/\/+$/, '');
+  const base = stripTrailingSlashes(options.basePath ?? HONEYTOKEN_BASE_PATH);
   const text = options.text ?? '.';
 
   const derive = async (label: string): Promise<string> =>
