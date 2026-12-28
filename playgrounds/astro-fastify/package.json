@@ -10,6 +10,12 @@
     "start": "node server.mjs",
     "test": "npm run build && node --test"
   },
+  "overrides": {
+    "svgo": {
+      "css-select": "^7.0.0",
+      "css-what": "^8.1.0"
+    }
+  },
   "dependencies": {
     "@astrojs/node": "11.1.14",
     "@webdecoy/fastify": "0.30.0",
