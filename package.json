@@ -28,16 +28,16 @@
     "@changesets/cli": "^3.2.0",
     "@edge-runtime/vm": "^5.0.0",
     "@eslint/js": "^10.0.1",
-    "@types/node": "^20.11.0",
+    "@types/node": "^26.6.12",
     "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
-    "globals": "^17.15.0",
+    "globals": "^17.15.1",
     "light-my-request": "~6.6.0",
     "prettier": "^3.10.3",
     "tsup": "^9.0.0",
     "turbo": "^2.11.17",
     "typescript": "^5.3.3",
-    "typescript-eslint": "^8.76.0"
+    "typescript-eslint": "^8.77.0"
   },
   "packageManager": "npm@10.9.2",
   "engines": {
