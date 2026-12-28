@@ -564,6 +564,18 @@
     "matched": true
   },
   {
+    "userAgent": "archiveteam archivebot/",
+    "id": "archiveteam-archivebot",
+    "category": "archiver",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; archiveteam archivebot//1.0; +http://example.com/bot)",
+    "id": "archiveteam-archivebot",
+    "category": "archiver",
+    "matched": true
+  },
+  {
     "userAgent": "arenaunfurlbot",
     "id": "arenaunfurlbot",
     "category": "fetcher",
@@ -1032,6 +1044,18 @@
     "matched": true
   },
   {
+    "userAgent": "cartographerbot",
+    "id": "cartographerbot",
+    "category": "search_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; cartographerbot/1.0; +http://example.com/bot)",
+    "id": "cartographerbot",
+    "category": "search_crawler",
+    "matched": true
+  },
+  {
     "userAgent": "censys",
     "id": "censys",
     "category": "security_scanner",
@@ -1320,6 +1344,18 @@
     "matched": true
   },
   {
+    "userAgent": " companydirectorybot/",
+    "id": "companydirectorybot",
+    "category": "commercial_scraper",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible;  companydirectorybot//1.0; +http://example.com/bot)",
+    "id": "companydirectorybot",
+    "category": "commercial_scraper",
+    "matched": true
+  },
+  {
     "userAgent": "contentking",
     "id": "contentking",
     "category": "seo_crawler",
@@ -1340,6 +1376,18 @@
   {
     "userAgent": "Mozilla/5.0 (compatible; context7-crawler/1.0; +http://example.com/bot)",
     "id": "context7-crawler",
+    "category": "ai_search_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "contextdevbot",
+    "id": "contextdevbot",
+    "category": "ai_search_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; contextdevbot/1.0; +http://example.com/bot)",
+    "id": "contextdevbot",
     "category": "ai_search_crawler",
     "matched": true
   },
@@ -2556,6 +2604,18 @@
     "matched": true
   },
   {
+    "userAgent": "gralusbot",
+    "id": "gralusbot",
+    "category": "seo_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; gralusbot/1.0; +http://example.com/bot)",
+    "id": "gralusbot",
+    "category": "seo_crawler",
+    "matched": true
+  },
+  {
     "userAgent": "grapescalebot",
     "id": "grapescalebot",
     "category": "commercial_scraper",
@@ -2721,6 +2781,18 @@
     "userAgent": "Mozilla/5.0 (compatible; hiddentiesresearchbot/1.0; +http://example.com/bot)",
     "id": "hiddentiesresearchbot",
     "category": "commercial_scraper",
+    "matched": true
+  },
+  {
+    "userAgent": "honestwriterbot",
+    "id": "honestwriterbot",
+    "category": "seo_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; honestwriterbot/1.0; +http://example.com/bot)",
+    "id": "honestwriterbot",
+    "category": "seo_crawler",
     "matched": true
   },
   {
@@ -2937,6 +3009,18 @@
     "userAgent": "Mozilla/5.0 (compatible; intelx.io_bot/1.0; +http://example.com/bot)",
     "id": "intelx-bot",
     "category": "archiver",
+    "matched": true
+  },
+  {
+    "userAgent": "intentbeambot",
+    "id": "intentbeambot",
+    "category": "commercial_scraper",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; intentbeambot/1.0; +http://example.com/bot)",
+    "id": "intentbeambot",
+    "category": "commercial_scraper",
     "matched": true
   },
   {
@@ -3204,6 +3288,18 @@
     "matched": true
   },
   {
+    "userAgent": "ladego-contactlookup",
+    "id": "ladego-contactlookup",
+    "category": "commercial_scraper",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; ladego-contactlookup/1.0; +http://example.com/bot)",
+    "id": "ladego-contactlookup",
+    "category": "commercial_scraper",
+    "matched": true
+  },
+  {
     "userAgent": "lwp-",
     "id": "lwp",
     "category": "fetcher",
@@ -3441,6 +3537,18 @@
     "userAgent": "Mozilla/5.0 (compatible; manus-user/1.0; +http://example.com/bot)",
     "id": "manus-user",
     "category": "ai_agent",
+    "matched": true
+  },
+  {
+    "userAgent": "mapthenetbot",
+    "id": "mapthenetbot",
+    "category": "seo_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; mapthenetbot/1.0; +http://example.com/bot)",
+    "id": "mapthenetbot",
+    "category": "seo_crawler",
     "matched": true
   },
   {
@@ -4356,6 +4464,18 @@
     "matched": true
   },
   {
+    "userAgent": "promopilotbot",
+    "id": "promopilotbot",
+    "category": "seo_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; promopilotbot/1.0; +http://example.com/bot)",
+    "id": "promopilotbot",
+    "category": "seo_crawler",
+    "matched": true
+  },
+  {
     "userAgent": "prompsitcrawler",
     "id": "prompsitcrawler",
     "category": "training_crawler",
@@ -4365,6 +4485,18 @@
     "userAgent": "Mozilla/5.0 (compatible; prompsitcrawler/1.0; +http://example.com/bot)",
     "id": "prompsitcrawler",
     "category": "training_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "pulsegate-indexer",
+    "id": "pulsegate-indexer",
+    "category": "commercial_scraper",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; pulsegate-indexer/1.0; +http://example.com/bot)",
+    "id": "pulsegate-indexer",
+    "category": "commercial_scraper",
     "matched": true
   },
   {
@@ -4860,6 +4992,18 @@
     "matched": true
   },
   {
+    "userAgent": "sellsforbot",
+    "id": "sellsforbot",
+    "category": "commercial_scraper",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; sellsforbot/1.0; +http://example.com/bot)",
+    "id": "sellsforbot",
+    "category": "commercial_scraper",
+    "matched": true
+  },
+  {
     "userAgent": "semanticscholarbot",
     "id": "semanticscholarbot",
     "category": "search_crawler",
@@ -5040,6 +5184,18 @@
     "matched": true
   },
   {
+    "userAgent": "sitemappedbot",
+    "id": "sitemappedbot",
+    "category": "ai_search_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; sitemappedbot/1.0; +http://example.com/bot)",
+    "id": "sitemappedbot",
+    "category": "ai_search_crawler",
+    "matched": true
+  },
+  {
     "userAgent": "skypeuripreview",
     "id": "skypeuripreview",
     "category": "fetcher",
@@ -5217,6 +5373,18 @@
     "userAgent": "Mozilla/5.0 (compatible; splash/1.0; +http://example.com/bot)",
     "id": "splash",
     "category": "headless_browser",
+    "matched": true
+  },
+  {
+    "userAgent": "sprosleadbot",
+    "id": "sprosleadbot",
+    "category": "commercial_scraper",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; sprosleadbot/1.0; +http://example.com/bot)",
+    "id": "sprosleadbot",
+    "category": "commercial_scraper",
     "matched": true
   },
   {
@@ -5616,6 +5784,18 @@
     "matched": true
   },
   {
+    "userAgent": "umbonobot",
+    "id": "umbonobot",
+    "category": "commercial_scraper",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; umbonobot/1.0; +http://example.com/bot)",
+    "id": "umbonobot",
+    "category": "commercial_scraper",
+    "matched": true
+  },
+  {
     "userAgent": "uncoveredlistbot",
     "id": "uncoveredlistbot",
     "category": "commercial_scraper",
@@ -5756,6 +5936,18 @@
   {
     "userAgent": "Mozilla/5.0 (compatible; webscrapingapi/1.0; +http://example.com/bot)",
     "id": "webscrapingapi",
+    "category": "commercial_scraper",
+    "matched": true
+  },
+  {
+    "userAgent": "webwatchbot",
+    "id": "webwatchbot",
+    "category": "commercial_scraper",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; webwatchbot/1.0; +http://example.com/bot)",
+    "id": "webwatchbot",
     "category": "commercial_scraper",
     "matched": true
   },
@@ -5940,6 +6132,18 @@
     "matched": true
   },
   {
+    "userAgent": "zondexbot",
+    "id": "zondexbot",
+    "category": "commercial_scraper",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; zondexbot/1.0; +http://example.com/bot)",
+    "id": "zondexbot",
+    "category": "commercial_scraper",
+    "matched": true
+  },
+  {
     "userAgent": "zoominfobot",
     "id": "zoominfobot",
     "category": "commercial_scraper",
@@ -6009,6 +6213,18 @@
     "userAgent": "Mozilla/5.0 (compatible; aiohttp/1.0; +http://example.com/bot)",
     "id": "aiohttp",
     "category": "generic_scraper",
+    "matched": true
+  },
+  {
+    "userAgent": "arosisbot",
+    "id": "arosisbot",
+    "category": "seo_crawler",
+    "matched": true
+  },
+  {
+    "userAgent": "Mozilla/5.0 (compatible; arosisbot/1.0; +http://example.com/bot)",
+    "id": "arosisbot",
+    "category": "seo_crawler",
     "matched": true
   },
   {
