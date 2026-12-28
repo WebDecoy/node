@@ -9,6 +9,7 @@
  */
 
 import path from 'path';
+import { rateLimit } from 'express-rate-limit';
 import express, { type Request, type Response } from 'express';
 import { webdecoyCaptcha } from '@webdecoy/express';
 import { Captcha } from '@webdecoy/node';
@@ -17,6 +18,9 @@ const SECRET = process.env.WEBDECOY_SECRET || 'example-dev-secret-change-me';
 const PORT = Number(process.env.PORT) || 3000;
 
 const app = express();
+// Per-process limits for the demo. Keep the login budget separate from assets.
+app.use(rateLimit({ windowMs: 60_000, limit: 120 }));
+app.use('/login', rateLimit({ windowMs: 60_000, limit: 10 }));
 app.use(express.json());
 app.use(express.static(path.join(__dirname, '..', 'public')));
 

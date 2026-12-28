@@ -49,7 +49,8 @@ export class InvisibleSession {
       options,
     ) as Required<InvisibleOptions>;
 
-    this.id = 'webdecoy_inv_' + Math.random().toString(36).slice(2, 11);
+    const id = crypto.getRandomValues(new Uint8Array(16));
+    this.id = 'webdecoy_inv_' + Array.from(id, (b) => b.toString(16).padStart(2, '0')).join('');
     this.behavioral = new BehavioralCollector({ collectKeyHolds: true });
     this.environmental = new EnvironmentalCollector();
     this.temporal = new TemporalCollector();

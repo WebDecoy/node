@@ -85,6 +85,9 @@ export class TokenManager {
       return { valid: false, reason: e instanceof Error ? e.message : 'invalid_token' };
     }
 
+    if (!decoded || typeof decoded !== 'object' || Array.isArray(decoded)) {
+      return { valid: false, reason: 'invalid_token' };
+    }
     if (Date.now() / 1000 - decoded.timestamp > TOKEN_TTL_SECONDS) {
       return { valid: false, reason: 'expired' };
     }

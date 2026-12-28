@@ -104,9 +104,9 @@ const server = createServer((req, res) => {
         const result = score(payload.signals ?? {}, ua, headers, payload.label ?? 'BROWSER MODE (/score)');
         res.writeHead(200, { 'content-type': 'application/json' });
         res.end(JSON.stringify(result, null, 2));
-      } catch (e) {
-        res.writeHead(400);
-        res.end(String(e));
+      } catch {
+        res.writeHead(400, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Invalid scoring request' }));
       }
     });
     return;

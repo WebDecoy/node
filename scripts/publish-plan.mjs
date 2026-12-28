@@ -33,7 +33,7 @@ export function readPackages(root) {
 }
 
 async function published(name, version, fetchImpl) {
-  const res = await fetchImpl(`https://registry.npmjs.org/${name.replace('/', '%2f')}/${version}`, {
+  const res = await fetchImpl(`https://registry.npmjs.org/${name.replace(/\//g, '%2f')}/${version}`, {
     headers: { accept: 'application/json' },
   });
   if (res.status === 404) return false;

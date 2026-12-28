@@ -9,6 +9,7 @@
  * genuine users are never affected.
  */
 
+import { stripTrailingSlashes } from '../path-utils';
 import { randomHex } from '../webcrypto';
 
 export interface HoneytokenOptions {
@@ -39,7 +40,7 @@ export interface Honeytoken {
  * ```
  */
 export function honeytoken(options: HoneytokenOptions = {}): Honeytoken {
-  const base = (options.basePath ?? '/__wd').replace(/\/+$/, '');
+  const base = stripTrailingSlashes(options.basePath ?? '/__wd');
   const token = options.token ?? randomHex(6);
   const path = `${base}/${token}`;
   const text = options.text ?? '.';

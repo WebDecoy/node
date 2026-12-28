@@ -1,3 +1,4 @@
+import { stripTrailingSlashes } from './path-utils';
 import type { BrowserCheckReport } from './browser-check-report';
 /**
  * Web Decoy API Client
@@ -80,7 +81,7 @@ export class WebDecoyClient {
 
   constructor(config: ClientConfig) {
     this.config = config;
-    this.baseUrl = config.apiUrl.replace(/\/+$/, '');
+    this.baseUrl = stripTrailingSlashes(config.apiUrl);
     this.headers = {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${config.apiKey}`,

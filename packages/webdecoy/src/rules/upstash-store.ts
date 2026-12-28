@@ -26,6 +26,7 @@
  * ```
  */
 
+import { stripTrailingSlashes } from '../path-utils';
 import type { RateLimitStore, RateLimitConsume, RateLimitOutcome } from './rate-limit-store';
 import { randomHex } from '../webcrypto';
 
@@ -68,7 +69,7 @@ export class UpstashRateLimitStore implements RateLimitStore {
   constructor(options: UpstashStoreOptions) {
     if (!options.url) throw new Error('upstashRateLimitStore: `url` is required');
     if (!options.token) throw new Error('upstashRateLimitStore: `token` is required');
-    this.url = options.url.replace(/\/+$/, '');
+    this.url = stripTrailingSlashes(options.url);
     this.token = options.token;
     this.prefix = options.prefix ?? 'wd:rl:';
     this.timeout = options.timeout ?? 1000;

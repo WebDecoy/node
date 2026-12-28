@@ -15,8 +15,8 @@ import type { Detection, LieDetectionInfo } from '../types';
 export function analyzeLies(lie?: LieDetectionInfo): Detection[] {
   if (!lie || !lie.supported) return [];
 
-  const patched = lie.patched ?? [];
-  const count = lie.patchedCount ?? patched.length;
+  const patched = Array.isArray(lie.patched) ? lie.patched : [];
+  const count = Number.isSafeInteger(lie.patchedCount) ? lie.patchedCount! : patched.length;
   if (count <= 0) return [];
 
   // One patch is already damning; each additional independent patch raises
@@ -28,7 +28,7 @@ export function analyzeLies(lie?: LieDetectionInfo): Detection[] {
       category: 'stealth',
       score,
       confidence: 0.9,
-      reason: `Native function(s) patched to hide automation: ${patched.join(', ') || `${count} function(s)`}`,
+      reason: `Native function(s) patched to hide automation: ${count} function(s)`,
       details: { patched, patchedCount: count },
     },
   ];
