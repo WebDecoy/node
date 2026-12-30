@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.56.0] - 2026-12-29
+
+### Added
+
+- When the Vercel clearance validator refuses a visitor, the page shows a Reference ID. Look the ID up in your WebDecoy dashboard to see why the visitor was refused. If you add a contact address in **Enforcement > Setup**, the page also links to it, so a person refused by mistake can reach you.
+
+### Changed
+
+- The refused page now says "We could not verify your browser" instead of "Checking your browser", and shows the current WebDecoy logo.
+
 ## [0.55.1] - 2026-12-27
 
 ### Added
