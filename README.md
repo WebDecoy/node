@@ -2,16 +2,24 @@
   <img src="docs/assets/node-banner.png" alt="WebDecoy Node.js SDK: bot detection, AI agent verification and local rules for Express, Fastify, Next.js and Hono. Example tripwire verdict shown in monitor mode." width="100%">
 </p>
 
-# WebDecoy for Node.js — Bot Detection & AI Agent Verification
+# WebDecoy for Node.js: Bot Detection & AI Agent Verification
 
-**Know the bots. Own the decision.** Add bot detection and protection to your Node.js app with honeypot tripwires, rate limiting, AI crawler policies and signed-agent verification. Use local rules without an account or API key; connect WebDecoy when you want hosted analysis and dashboard reporting.
+Add bot detection and protection to your Node.js app with honeypot tripwires, rate limiting, AI crawler policies and signed-agent verification.
+
+```bash
+npm install @webdecoy/node
+```
+
+Use local rules without an account or API key.
+
+For hosted analysis and dashboard reporting, [create a WebDecoy account](https://app.webdecoy.com/login?intent=signup&utm_source=github&utm_medium=readme&utm_campaign=node&utm_content=hermes_github) and configure your own API key.
 
 [![CI](https://github.com/WebDecoy/node/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/WebDecoy/node/actions/workflows/ci.yml)
 [![npm version](https://img.shields.io/npm/v/%40webdecoy%2Fnode?color=dc318c)](https://www.npmjs.com/package/@webdecoy/node)
 [![TypeScript](https://img.shields.io/badge/TypeScript-types_included-3178c6)](packages/webdecoy/src/index.ts)
 [![License: MIT](https://img.shields.io/badge/License-MIT-dc318c)](LICENSE)
 
-[Quick start](#quick-start--no-api-key) · [Choose your framework](#choose-your-framework) · [Verify a detection](#verify-your-first-detection) · [SDK documentation](https://docs.webdecoy.com/sdk-plugins/node-sdk/?utm_source=github&utm_medium=readme&utm_campaign=node_sdk_install) · [Examples](#examples)
+[Quick start](#quick-start--no-api-key) · [Choose your framework](#choose-your-framework) · [Verify a detection](#verify-your-first-detection) · [SDK documentation](https://docs.webdecoy.com/sdk-plugins/node-sdk/?utm_source=github&utm_medium=readme&utm_campaign=node_sdk_install&utm_content=hermes_github) · [Examples](#examples)
 
 ## See bot requests your browser analytics can miss
 
@@ -166,7 +174,7 @@ curl -i http://localhost:3000/
 
 The first request should produce a tripwire verdict; inspect `req.webdecoyDecision?.deniedBy('tripwire')` and `.results`. Monitor mode leaves your route’s HTTP response unchanged, so a `200` or `404` alone does not tell you whether a rule matched. Compare the ordinary `/` request too. Review real traffic before choosing `mode: 'enforce'`.
 
-Need the cloud dashboard? [Create a WebDecoy account](https://app.webdecoy.com/?utm_source=github&utm_medium=readme&utm_campaign=node_sdk_install) and configure your own API key. A keyless local verdict is not a cloud detection.
+Need the cloud dashboard? Configure your own API key. A keyless local verdict is not a cloud detection.
 
 ### Hono — Workers, Bun, Deno
 
