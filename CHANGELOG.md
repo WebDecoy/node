@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.56.1] - 2026-12-30
+
+### Added
+
+- WebDecoy now recognizes 24 more bots and crawlers, including OctenSearchBot, HyperfeedBot, ConareBot and SubspaceBot. The registry now covers 544 agents.
+
 ## [0.56.0] - 2026-12-29
 
 ### Added
