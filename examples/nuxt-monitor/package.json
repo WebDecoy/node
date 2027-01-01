@@ -1,0 +1,12 @@
+{
+  "name": "webdecoy-nuxt-monitor-example",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "nuxt build", "start": "node .output/server/index.mjs" },
+  "dependencies": {
+    "@webdecoy/node": "0.56.1",
+    "nuxt": "4.7.1",
+    "vue": "3.5.49",
+    "vue-router": "4.6.5"
+  }
+}
